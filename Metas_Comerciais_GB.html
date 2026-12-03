@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metas Comerciais GB</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style id="css">
+/* VOICE: quadro de metas da diretoria comercial — direto, numérico, sem enfeite.
+   IDEA: a ficha mensal que o gerente recebe: nome da loja, meta de volume e o funil que ela exige.
+   PICTURE: cartões por loja com o volume em destaque e as seis metas do funil em números grandes.
+   COLOUR and TYPE: branco, azul escuro #0b2545 e azul claro #dbe8f6; campos editáveis em azul claro. Archivo.
+   LAYOUT: barra de filtros azul escura, faixa fina de percentuais, cartões em grade; impressão A4 retrato em 1 página. */
+:root{color-scheme:light;--bg:#fff;--ink:#0b2545;--navy:#0b2545;--blue:#1d5fa8;--sky:#dbe8f6;--sky2:#eef5fc;
+  --line:#c9daee;--muted:#5a6f88;--warn:#a35a00;--warnbg:#fff4e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Archivo",Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+.bar{background:var(--navy);color:#fff;padding:14px max(4vw,16px)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.brand h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.05;font-weight:800;font-stretch:110%}
+.brand p{margin:2px 0 0;color:#b9cde6;font-size:14px}
+.filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filt label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#b9cde6}
+.filt select,.filt input{min-height:44px;border-radius:8px;border:1px solid #33557f;background:#fff;color:var(--navy);padding:6px 10px;font-weight:600;font-size:16px}
+.filt select{max-width:min(78vw,380px)}
+.mes{display:flex;gap:4px}
+.mes button{width:40px;min-height:44px;border-radius:8px;border:1px solid #33557f;background:#163a66;color:#fff;font-size:18px;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #7ea6d6;background:transparent;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.btn.pri{background:#fff;color:var(--navy);border-color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.st{font-size:13px;color:#b9cde6;width:100%;text-align:right}
+.st.dirty{color:#ffd28a}
+:focus-visible{outline:3px solid #6fb0ff;outline-offset:2px}
+.pct{background:var(--sky2);border-bottom:1px solid var(--line);padding:6px max(4vw,16px)}
+.pct-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;color:var(--muted)}
+.pct-in>b{font-weight:600;color:var(--navy)}
+.pi{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.pi input{width:4.2em;min-height:32px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);text-align:right;font-size:14px;font-weight:600}
+.pi.dif input{border-color:var(--warn);background:var(--warnbg)}
+.pi.vaz input{border-style:dashed;border-color:var(--warn)}
+main,.avisos{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.avisos:empty{display:none}
+.avisos{padding-top:12px}
+.av{background:var(--warnbg);color:#6b3c00;border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:6px}
+main{padding-top:18px;padding-bottom:40px}
+.vtit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:0 0 14px}
+.vtit h2{margin:0;font-size:clamp(20px,2.6vw,26px);font-weight:800;font-stretch:110%}
+.vtit span{color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+.grid.um{grid-template-columns:minmax(0,760px)}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:12px}
+.card.usados{border-top:5px solid var(--blue)}.card.novos{border-top:5px solid var(--navy)}.card.caminhoes{border-top:5px solid #5d86b8}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.ch h3{margin:0;font-size:21px;line-height:1.1;font-weight:800;font-stretch:108%}
+.ch p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.chip{flex:none;background:var(--sky);color:var(--navy);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.comp{background:var(--sky2);border-radius:8px;padding:6px 10px}
+.comp small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
+.cr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-weight:600;font-size:15px}
+.cr input{width:5.2em}
+.vol{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:800;font-stretch:108%;font-size:clamp(20px,2.4vw,24px)}
+.vol .n{font-size:clamp(30px,4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.vin,.cr input{min-height:44px;border:1px solid #9fc0e4;border-radius:8px;background:var(--sky);color:var(--navy);text-align:right;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px}
+.vin{width:3.6em;font-size:clamp(28px,3.6vw,36px);font-stretch:110%}
+.vin::placeholder,.cr input::placeholder{color:#8aa3c0;font-weight:600}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+.ind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.k{background:var(--sky2);border-radius:8px;padding:8px 10px}
+.k span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.k b{display:block;font-size:clamp(24px,2.8vw,30px);line-height:1.1;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}
+.k small{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.k.na b{color:#9db3cc}
+@media(max-width:420px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msg:empty{display:none}
+.msg p{margin:0 0 4px;font-size:13px;color:#6b3c00;background:var(--warnbg);padding:5px 8px;border-radius:6px}
+.msg p.inf{color:var(--muted);background:var(--sky2)}
+details.du{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+details.du summary{cursor:pointer;color:var(--navy);font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;list-style-position:inside}
+.dux{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.fadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fadd input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--navy)}
+.sb{min-height:40px;padding:4px 12px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{display:inline-flex;align-items:center;gap:4px;background:var(--sky);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600}
+.chips button{border:0;background:transparent;color:var(--navy);font-size:16px;width:30px;height:30px;border-radius:99px;cursor:pointer}
+.total{background:var(--navy);color:#fff;border-radius:12px;padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.total .ch p{color:#b9cde6}.total .chip{background:#1d4675;color:#fff}
+.total .k{background:#163a66}.total .k span,.total .k small{color:#b9cde6}
+.total .ind{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:760px){.total .ind{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.parc{display:inline-block;background:#ffd28a;color:#4a2a00;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
+.rod{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,560px);box-shadow:0 6px 24px rgba(11,37,69,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.pct-in{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pct-in>*{flex:none}.acts{width:100%}.acts .btn{flex:1 1 auto}.st{text-align:left}.filt{width:100%}.filt label{flex:1 1 100%}.filt select{max-width:none;width:100%}}
+
+/* ---------- impressão (A4 retrato, 1 página) ---------- */
+#print{display:none}
+#print.medir{display:block;position:absolute;left:-10000px;top:0;visibility:hidden}
+.pr{width:194mm;font:10pt/1.3 "Archivo",Arial,sans-serif;color:#0b2545;background:#fff}
+.pr .ph{display:flex;justify-content:space-between;align-items:end;border-bottom:2.5pt solid #0b2545;padding-bottom:4pt;margin-bottom:4pt}
+.pr .ph b{font-size:15pt;font-weight:800}
+.pr .ph span{display:block;font-size:10pt;color:#3d5a7d}
+.pr .ph .m{font-size:13pt;font-weight:800;text-align:right}
+.pr .pp{font-size:7.5pt;color:#5a6f88;margin-bottom:6pt;border-bottom:.5pt solid #c9daee;padding-bottom:3pt}
+.pr .pp b{color:#0b2545}
+.pr .pc{border:1pt solid #c9daee;border-top:3pt solid #0b2545;border-radius:5pt;padding:6pt 7pt;break-inside:avoid}
+.pr .pc h3{margin:0;font-size:12pt;font-weight:800}
+.pr .pc .sub{font-size:8pt;color:#5a6f88}
+.pr .pv{font-size:13pt;font-weight:800;margin:4pt 0}
+.pr .pv .n{font-size:19pt}
+.pr .cp{font-size:8.5pt;background:#eef5fc;padding:3pt 5pt;border-radius:3pt;margin-top:3pt}
+.pr table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.pr th{font-size:7.5pt;color:#5a6f88;font-weight:600;text-align:right;border-bottom:1pt solid #0b2545;padding:2pt 3pt;white-space:nowrap}
+.pr td{font-size:9pt;text-align:right;border-bottom:.5pt solid #dbe8f6;padding:2.5pt 3pt;white-space:nowrap}
+.pr th:first-child,.pr td:first-child{text-align:left;white-space:normal}
+.pr td b{font-size:10.5pt}
+.pr td small{display:block;font-size:7pt;color:#5a6f88;white-space:normal}
+.pr .tot{background:#0b2545;color:#fff;border-radius:5pt;padding:6pt 8pt;margin-bottom:6pt}
+.pr .tot table th{color:#b9cde6;border-color:#b9cde6}.pr .tot table td{border-color:#1d4675;font-size:11pt;font-weight:800}
+.pr .nt{font-size:7.5pt;color:#8a4b00;margin-top:3pt}
+.pr .big .pv .n{font-size:30pt}.pr .big h3{font-size:18pt}.pr .big td{font-size:12pt;padding:5pt 4pt}.pr .big th{font-size:9pt}
+.pr .rd{font-size:7pt;color:#5a6f88;margin-top:6pt}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  html,body{background:#fff}
+  #root,#toast{display:none!important}
+  #print{display:block!important;position:static!important;visibility:visible!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="root">
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><h1>Metas Comerciais · Grupo Bastazini</h1><p>Metas mensais por loja, calculadas a partir da meta de vendas em volume</p></div>
+    <div class="filt">
+      <label>Loja<select id="fLoja"></select></label>
+      <label>Mês/Ano<span class="mes"><button type="button" id="mAnt" aria-label="Mês anterior">‹</button><input type="month" id="fMes" required><button type="button" id="mProx" aria-label="Próximo mês">›</button></span></label>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn pri" id="bSalvar">Salvar</button>
+      <button type="button" class="btn" id="bBaixar">Baixar HTML completo</button>
+      <button type="button" class="btn" id="bPrint">Imprimir / PDF</button>
+      <div class="st" id="status"></div>
+    </div>
+  </div>
+</header>
+<div class="pct"><div class="pct-in" id="pct"></div></div>
+<div class="avisos" id="avisos"></div>
+<main id="view"></main>
+<main><p class="rod">Como funciona: digite a meta de vendas em volume (ou a composição de usados nas lojas GB Select) e o funil é calculado de trás para frente, arredondando para cima em cada etapa. Campo vazio aparece como “—” e não conta como zero; 0 digitado conta como meta preenchida. Dias úteis: segunda a sexta = 1, sábado = 0,5, domingo = 0 — a média do sábado é metade da média do dia útil. Cada mês/ano guarda suas próprias metas, percentuais e dias sem expediente. <b>Salvar</b> grava no link (ou neste navegador, quando aberto como arquivo); <b>Baixar HTML completo</b> gera o arquivo com todas as lojas e meses, pronto para encaminhar aos gerentes.</p></main>
+</div>
+<div id="print" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="dados" type="application/json">{"versao":1,"salvo":null,"comp":"2026-12","sel":"TODAS","meses":{"2026-12":{"gwm_bv":{"vol":19,"pct":{"la":20,"ac":30,"ct":70,"tv":33,"ti":50,"cap":20},"folgas":[]},"gbs_mao":{"vol":null,"comp":{"mit_mao":16,"mg_mao":4,"volvo_mao":9},"pct":{"la":20,"ac":30,"ct":70,"tv":33,"ti":50,"cap":20},"folgas":[]}}}}</script>
+<script id="app">
+{
+const LOJAS=[
+ {id:"gwm_bv",nome:"GWM BOA VISTA",tipo:"novos",rot:"GWM NOVOS"},
+ {id:"omoda_itz",nome:"OMODA IMPERATRIZ",tipo:"novos",rot:"OMODA NOVOS"},
+ {id:"omoda_bv",nome:"OMODA BOA VISTA",tipo:"novos",rot:"OMODA NOVOS"},
+ {id:"mit_mao",nome:"MITSUBISHI MANAUS",tipo:"novos",rot:"MITSUBISHI NOVOS"},
+ {id:"mg_mao",nome:"MG MANAUS",tipo:"novos",rot:"MG NOVOS"},
+ {id:"volvo_bel",nome:"VOLVO BELÉM",tipo:"novos",rot:"VOLVO NOVOS"},
+ {id:"gbs_mao",nome:"GB SELECT MANAUS",tipo:"usados",rot:"GB SELECT MANAUS",comp:[["mit_mao","MIT MANAUS"],["mg_mao","MG MANAUS"],["volvo_mao","VOLVO MANAUS"]]},
+ {id:"vw_toc",nome:"VW TOCAUTO AUTO",tipo:"novos",rot:"VW NOVOS"},
+ {id:"volvo_mao",nome:"VOLVO MANAUS",tipo:"novos",rot:"VOLVO NOVOS"},
+ {id:"gbs_itz",nome:"GB SELECT IMPERATRIZ",tipo:"usados",rot:"GB SELECT IMPERATRIZ",comp:[["omoda_itz","OMODA IMPERATRIZ"],["vw_toc","TOCAUTO AUTO IMPERATRIZ"]]},
+ {id:"mit_bv",nome:"MITSUBISHI BOA VISTA",tipo:"novos",rot:"MITSUBISHI NOVOS"},
+ {id:"vwc_itz",nome:"VW CAMINHÕES IMPERATRIZ",tipo:"caminhoes",rot:"VW CAMINHÕES"},
+ {id:"gbs_bv",nome:"GB SELECT BOA VISTA",tipo:"usados",rot:"GB SELECT BOA VISTA",comp:[["omoda_bv","OMODA BOA VISTA"],["mit_bv","MIT BOA VISTA"],["gwm_bv","GWM BOA VISTA"]]},
+ {id:"vwc_bal",nome:"VW CAMINHÕES BALSAS",tipo:"caminhoes",rot:"VW CAMINHÕES"},
+ {id:"gbs_bel",nome:"GB SELECT BELÉM",tipo:"usados",rot:"GB SELECT BELÉM",comp:[["volvo_bel","VOLVO BELÉM"]]}];
+const L=Object.fromEntries(LOJAS.map(l=>[l.id,l]));
+const REG=["gbs_mao","gbs_bv","gbs_bel"];
+const TIPO={novos:"Novos",usados:"Usados",caminhoes:"Caminhões"};
+// chave, rótulo curto, padrão, a quem se aplica
+const PCT=[["la","Lead → Agend.",20,"todos"],["ac","Agend. → Compar.",30,"todos"],["ct","Compar. → Test drive (mín.)",70,"auto"],
+  ["tv","Test drive → Venda",33,"auto"],["ti","Trade-in (% vendas)",50,"auto"],["cap","Captação (% vendas)",20,"auto"],
+  ["cv","Compar. → Venda caminhões",null,"cam"]];
+const aplica=(id,k)=>{const a=PCT.find(p=>p[0]===k)[3],cam=L[id].tipo==="caminhoes";return a==="todos"||(a==="cam"?cam:!cam)};
+const IND_AUTO=[["le","Leads"],["ag","Agendamentos"],["co","Comparecimentos"],["td","Test drives"],["ti","Trade-in"],["cap","Captação"]];
+const IND_CAM=[["le","Leads"],["ag","Agendamentos"],["co","Comparecimentos"]];
+const indDe=id=>L[id].tipo==="caminhoes"?IND_CAM:IND_AUTO;
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const SEM=["dom","seg","ter","qua","qui","sex","sáb"];
+const KEY="metas-comerciais-gb-v1",KEY_OLD="funil-meta-vendas-v1",KEY_MIG="metas-comerciais-gb-migrou";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:0});
+const fmt1=n=>n==null?"—":n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtP=n=>n==null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+const parse=v=>{v=String(v??"").trim().replace(",",".");if(v==="")return null;const x=Number(v);return isFinite(x)&&x>=0?x:null};
+const up=x=>Math.ceil(Math.round(x*1e6)/1e6);
+const hojeMes=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const mesNome=m=>{const[y,mo]=m.split("-").map(Number);return MESES[mo-1]+"/"+y};
+const mesOk=m=>/^\d{4}-\d{2}$/.test(m||"");
+
+// snapshot do esqueleto antes de qualquer renderização (para gerar o HTML completo)
+const ROOT=$("root").innerHTML;
+let D;
+try{D=JSON.parse($("dados").textContent)}catch(e){D=null}
+if(!D||!D.meses)D={versao:1,salvo:null,comp:hojeMes(),sel:"TODAS",meses:{}};
+let sujo=false,restaurado=false;
+try{const r=JSON.parse(localStorage.getItem(KEY));
+  if(r&&r.dados&&r.dados.meses&&r.base===D.salvo){D=r.dados;sujo=!!r.sujo;restaurado=sujo}}catch(e){}
+if(!mesOk(D.comp))D.comp=hojeMes();
+if(!L[D.sel]&&D.sel!=="TODAS"&&D.sel!=="GBS")D.sel="TODAS";
+const abertos=new Set();
+
+function padraoPct(){const p={};PCT.forEach(([k,,v])=>p[k]=v);return p}
+function reg(id,m){
+  const M=D.meses[m]||(D.meses[m]={});
+  if(!M[id]){
+    const ant=Object.keys(D.meses).filter(k=>k<m&&D.meses[k][id]).sort().pop();
+    const pct=Object.assign(padraoPct(),ant?D.meses[ant][id].pct:{});
+    M[id]={vol:null,pct,folgas:[]};if(L[id].comp)M[id].comp={};
+  }
+  const r=M[id];r.pct=Object.assign(padraoPct(),r.pct||{});r.folgas=r.folgas||[];if(L[id].comp)r.comp=r.comp||{};
+  return r;
+}
+function compInfo(id,m){const l=L[id],r=reg(id,m);const vals=l.comp.map(([op])=>r.comp[op]??null);
+  const n=vals.filter(v=>v!=null).length;return{n,t:vals.length,soma:n?vals.reduce((a,v)=>a+(v||0),0):null}}
+const volDe=(id,m)=>L[id].comp?compInfo(id,m).soma:reg(id,m).vol;
+
+function calc(id,m){
+  const l=L[id],p=reg(id,m).pct,v=volDe(id,m);
+  const r={vol:v,le:null,ag:null,co:null,td:null,ti:null,cap:null};
+  if(v==null)return r;
+  const div=(x,pc)=>x==null||!(pc>0)?null:up(x*100/pc);
+  const mul=(x,pc)=>x==null||pc==null?null:up(x*pc/100);
+  if(l.tipo==="caminhoes")r.co=div(v,p.cv);
+  else{r.td=div(v,p.tv);r.co=div(r.td,p.ct);r.ti=mul(v,p.ti);r.cap=mul(v,p.cap)}
+  r.ag=div(r.co,p.ac);r.le=div(r.ag,p.la);
+  return r;
+}
+function diasInfo(id,m){
+  const[y,mo]=m.split("-").map(Number),n=new Date(y,mo,0).getDate(),f=new Set(reg(id,m).folgas);
+  let du=0,sem=0,sab=0,desc=0;
+  for(let d=1;d<=n;d++){const w=new Date(y,mo-1,d).getDay(),peso=w===0?0:w===6?.5:1;
+    if(w>=1&&w<=5)sem++;if(w===6)sab++;if(f.has(d)){desc+=peso;continue}du+=peso}
+  return{du,sem,sab,desc,n};
+}
+const pesoDia=(m,d)=>{const[y,mo]=m.split("-").map(Number),w=new Date(y,mo-1,d).getDay();return w===0?0:w===6?.5:1};
+const diaTxt=(m,d)=>{const[y,mo]=m.split("-").map(Number);return String(d).padStart(2,"0")+"/"+String(mo).padStart(2,"0")+" "+SEM[new Date(y,mo-1,d).getDay()]};
+
+function exibidas(){return D.sel==="TODAS"?LOJAS.map(l=>l.id):D.sel==="GBS"?REG.slice():[D.sel]}
+function nomeVisao(){return D.sel==="TODAS"?"TODAS AS LOJAS":D.sel==="GBS"?"GB SELECT (MANAUS, BOA VISTA E BELÉM)":L[D.sel].nome}
+
+function totalGBS(m){
+  const T={vol:null,le:null,ag:null,co:null,td:null,ti:null,cap:null},inc={};let n=0;
+  REG.forEach(id=>{const c=calc(id,m);if(c.vol==null)return;n++;
+    for(const k in T){if(c[k]==null){inc[k]=1;continue}T[k]=(T[k]||0)+c[k]}});
+  return{T,n,inc,compParc:REG.filter(id=>{const i=compInfo(id,m);return i.n>0&&i.n<i.t})};
+}
+
+function mensagens(id,m){
+  const l=L[id],c=calc(id,m),p=reg(id,m).pct,out=[];
+  if(l.comp){const i=compInfo(id,m);
+    if(!i.n)out.push(["w","Composição de usados ainda não preenchida."]);
+    else if(i.n<i.t)out.push(["w",`Composição parcial: ${i.n} de ${i.t} operações preenchidas.`]);}
+  else if(c.vol==null)out.push(["i","Meta de vendas ainda não informada."]);
+  if(c.vol!=null){
+    if(l.tipo==="caminhoes"&&!(p.cv>0))out.push(["w","Preencha o percentual “Compar. → Venda caminhões” no topo para calcular o CRM de caminhões."]);
+    const falt=PCT.filter(([k])=>aplica(id,k)&&k!=="cv"&&(p[k]==null||(["la","ac","ct","tv"].includes(k)&&!(p[k]>0)))).map(x=>x[1]);
+    if(falt.length)out.push(["w","Percentual sem valor: "+falt.join(", ")+"."]);
+  }
+  return out;
+}
+const msgHTML=a=>a.map(([t,s])=>`<p class="${t==="i"?"inf":""}">${esc(s)}</p>`).join("");
+
+function indHTML(id,m){
+  const c=calc(id,m),di=diasInfo(id,m);
+  return indDe(id).map(([k,t])=>{const v=c[k],md=v!=null&&di.du>0?v/di.du:null;
+    return `<div class="k"><span>${t}</span><b>${fmt(v)}</b><small>${md==null?"&nbsp;":fmt1(md)+"/dia · sáb "+fmt1(md/2)}</small></div>`}).join("");
+}
+function duSum(id,m){const di=diasInfo(id,m);return fmt1(di.du).replace(",0","")}
+
+function cardHTML(id,m){
+  const l=L[id],r=reg(id,m),di=diasInfo(id,m);
+  const comp=l.comp?`<div class="comp"><small>Composição da meta de usados (usados vinculados às operações)</small>${l.comp.map(([op,t])=>
+    `<label class="cr"><span>${esc(t)}</span><input type="number" min="0" step="1" inputmode="numeric" placeholder="—" data-c="${id}:${op}" value="${r.comp[op]??""}" aria-label="Usados ${esc(t)}"></label>`).join("")}</div>`:"";
+  const vol=l.comp?`<span class="n" data-o="vol:${id}">${fmt(volDe(id,m))}</span>`
+    :`<input class="vin" type="number" min="0" step="1" inputmode="numeric" placeholder="—" data-v="${id}" value="${r.vol??""}" aria-label="Meta de vendas em volume ${esc(l.nome)}">`;
+  const fol=r.folgas.slice().sort((a,b)=>a-b).map(d=>{const p=pesoDia(m,d);
+    return `<span>${diaTxt(m,d)} (${p?"−"+fmt1(p).replace(",0",""):"sem efeito"})<button type="button" data-rm="${id}:${d}" aria-label="Remover ${diaTxt(m,d)}">×</button></span>`}).join("");
+  const[y,mo]=m.split("-");const last=new Date(+y,+mo,0).getDate();
+  return `<article class="card ${l.tipo}" data-card="${id}">
+  <div class="ch"><div><h3>${esc(l.nome)}</h3><p>${mesNome(m)} · ${TIPO[l.tipo]}</p></div><span class="chip">${TIPO[l.tipo]}</span></div>
+  ${comp}
+  <div class="vol"><span>${esc(l.rot)}:</span>${vol}<span>VOL.</span></div>
+  <div class="ind" data-o="ind:${id}">${indHTML(id,m)}</div>
+  <div class="msg" data-o="msg:${id}">${msgHTML(mensagens(id,m))}</div>
+  <details class="du" data-du="${id}"${abertos.has(id)?" open":""}><summary>Dias úteis: <b>${duSum(id,m)}</b>${r.folgas.length?` <span style="color:var(--muted);font-weight:400">(${r.folgas.length} sem expediente)</span>`:""}</summary>
+    <p class="dux">${di.sem} dias de segunda a sexta + ${di.sab} sábados × 0,5${di.desc?` − ${fmt1(di.desc).replace(",0","")} sem expediente`:""} = <b>${duSum(id,m)}</b> dias úteis.</p>
+    <div class="fadd"><input type="date" min="${m}-01" max="${m}-${String(last).padStart(2,"0")}" data-fd="${id}" aria-label="Dia sem expediente">
+      <button type="button" class="sb" data-add="${id}">Adicionar</button>
+      ${exibidas().length>1?`<button type="button" class="sb" data-addall="${id}">Adicionar a todas as lojas exibidas</button>`:""}</div>
+    <div class="chips">${fol}</div>
+  </details>
+</article>`;
+}
+
+function totalHTML(m){
+  const{T,n,inc,compParc}=totalGBS(m);
+  const parc=n<3?`<span class="parc">Parcial: ${n} de 3 lojas consideradas</span>`:"";
+  const extra=[...(compParc.length?[`Composição parcial em ${compParc.map(id=>L[id].nome.replace("GB SELECT ","")).join(", ")}.`]:[]),
+    ...(Object.keys(inc).length&&n?["Algum percentual sem valor: os indicadores marcados como parciais não somam todas as lojas."]:[])];
+  return `<div class="ch"><div><h3>GB SELECT TOTAL</h3><p>${mesNome(m)} · Usados · soma de Manaus + Boa Vista + Belém (Imperatriz fora)</p></div><span class="chip">Resumo</span></div>
+  <div class="vol"><span>GB SELECT TOTAL:</span><span class="n">${fmt(T.vol)}</span><span>VOL.</span> ${parc}</div>
+  <div class="ind">${IND_AUTO.map(([k,t])=>`<div class="k"><span>${t}</span><b>${fmt(T[k])}</b><small>${inc[k]&&T[k]!=null?"parcial":"&nbsp;"}</small></div>`).join("")}</div>
+  ${extra.map(s=>`<p class="parc" style="font-weight:600">${esc(s)}</p>`).join("")}`;
+}
+
+// ---------- faixa de percentuais ----------
+function pctEstado(){
+  const ids=exibidas(),m=D.comp,res=[];
+  PCT.forEach(([k,t])=>{const ap=ids.filter(id=>aplica(id,k));if(!ap.length)return;
+    const vals=[...new Set(ap.map(id=>reg(id,m).pct[k]??null))];
+    res.push({k,t,ap,uni:vals.length===1,val:vals.length===1?vals[0]:null,vals})});
+  return res;
+}
+function renderPct(){
+  $("pct").innerHTML=`<b>Referências ${D.sel==="TODAS"||D.sel==="GBS"?"(aplicam-se às lojas exibidas)":""}</b>`+pctEstado().map(s=>
+    `<label class="pi${s.uni?"":" dif"}${s.uni&&s.val==null?" vaz":""}"><span>${s.t}</span><input type="number" min="0" max="100" step="any" data-p="${s.k}" value="${s.uni&&s.val!=null?s.val:""}" placeholder="${s.uni?"—":"≠"}" aria-label="${esc(s.t)} em %">%</label>`).join("");
+}
+function syncPct(){
+  pctEstado().forEach(s=>{const i=document.querySelector(`[data-p="${s.k}"]`);if(!i)return;const lab=i.parentElement;
+    lab.classList.toggle("dif",!s.uni);lab.classList.toggle("vaz",s.uni&&s.val==null);
+    if(document.activeElement!==i){i.value=s.uni&&s.val!=null?s.val:"";i.placeholder=s.uni?"—":"≠"}});
+}
+function renderAvisos(){
+  const m=D.comp,ids=exibidas(),a=[];
+  pctEstado().filter(s=>!s.uni).forEach(s=>{
+    const det=s.vals.map(v=>`${fmtP(v)}: ${s.ap.filter(id=>(reg(id,m).pct[s.k]??null)===v).map(id=>L[id].nome).join(", ")}`).join(" · ");
+    a.push(`Percentuais diferentes entre as lojas exibidas em <b>${esc(s.t)}</b> — ${esc(det)}. Digitar um valor no topo aplica a todas.`)});
+  const cam=ids.filter(id=>L[id].tipo==="caminhoes"&&!(reg(id,m).pct.cv>0));
+  if(cam.length)a.push(`Caminhões: preencha <b>Compar. → Venda caminhões</b> no topo para calcular o CRM (${esc(cam.map(id=>L[id].nome).join(", "))}). A meta de vendas continua editável.`);
+  $("avisos").innerHTML=a.map(s=>`<div class="av">${s}</div>`).join("");
+}
+
+// ---------- visão ----------
+function renderView(){
+  const m=D.comp,ids=exibidas();
+  let h=`<div class="vtit"><h2>${esc(nomeVisao())}</h2><span>${mesNome(m)}</span></div>`;
+  if(D.sel==="GBS")h+=`<section class="total" id="tot">${totalHTML(m)}</section>`;
+  h+=`<div class="grid${ids.length===1?" um":""}">${ids.map(id=>cardHTML(id,m)).join("")}</div>`;
+  $("view").innerHTML=h;
+}
+function refresh(){
+  const m=D.comp;
+  document.querySelectorAll("[data-o]").forEach(el=>{const[t,id]=el.dataset.o.split(":");
+    el.innerHTML=t==="vol"?fmt(volDe(id,m)):t==="ind"?indHTML(id,m):msgHTML(mensagens(id,m))});
+  if($("tot"))$("tot").innerHTML=totalHTML(m);
+  syncPct();renderAvisos();
+}
+function renderStatus(){
+  const s=$("status");s.classList.toggle("dirty",sujo);
+  s.textContent=sujo?"Alterações não salvas":D.salvo?"Salvo em "+new Date(D.salvo).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não salvo";
+}
+function render(){
+  $("fLoja").value=D.sel;if(document.activeElement!==$("fMes"))$("fMes").value=D.comp;
+  renderPct();renderView();renderAvisos();renderStatus();
+}
+
+// ---------- rascunho / salvar / baixar ----------
+function guardar(marcar){if(marcar)sujo=true;try{localStorage.setItem(KEY,JSON.stringify({base:D.salvo,sujo,dados:D}))}catch(e){}renderStatus()}
+let tm;function toast(s,ms=4200){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),ms)}
+function gerarHTML(dados){
+  const json=JSON.stringify(dados).replace(/</g,"\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Metas Comerciais GB</title>\n"+
+   "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap\">\n"+
+   "<style id=\"css\">"+$("css").textContent+"</style>\n</head>\n<body>\n<div id=\"root\">"+ROOT+"</div>\n"+
+   "<div id=\"print\" aria-hidden=\"true\"></div>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n"+
+   "<script id=\"dados\" type=\"application/json\">"+json+"<\/script>\n<script id=\"app\">"+$("app").textContent+"<\/script>\n</body>\n</html>\n";
+}
+let ART=null,DL=null;
+if(window.claude&&typeof window.claude.use==="function"){
+  window.claude.use("artifact").then(a=>{ART=a}).catch(()=>{});
+  window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{});
+}
+async function salvar(){
+  const ant=D.salvo;D.salvo=new Date().toISOString();
+  if(ART){
+    const html=gerarHTML(D);sujo=false;guardar(false);
+    try{await ART.publish(html);toast("Salvo no link. Todos que abrirem o painel verão estas metas.")}
+    catch(e){D.salvo=ant;sujo=true;guardar(false);
+      const c=e&&e.code;
+      toast(c==="not_writer"||c==="not_granted"?"Você não tem permissão para salvar neste link. Use “Baixar HTML completo” para guardar e enviar.":
+        c==="conflict"?"O painel foi salvo por outra pessoa ao mesmo tempo; recarregue e confira os dados.":"Não foi possível salvar no link agora. Os dados continuam neste navegador.",7000)}
+  }else{sujo=false;guardar(false);toast("Salvo neste navegador. Para encaminhar aos gerentes, use “Baixar HTML completo”.",6000)}
+  renderStatus();
+}
+async function baixar(){
+  const html=gerarHTML(Object.assign({},D,{salvo:new Date().toISOString()})),nome="Metas_Comerciais_GB.html";
+  if(DL){try{await DL.save({filename:nome,data:html});toast("Arquivo gerado com todas as lojas e meses.")}
+    catch(e){if(!(e&&e.code==="declined"))toast("Não foi possível baixar aqui. Abra o painel no navegador do computador e tente de novo.",6000)}return}
+  try{const a=document.createElement("a"),u=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+    a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    toast("Arquivo gerado com todas as lojas e meses.")}catch(e){toast("O download foi bloqueado neste ambiente.")}
+}
+
+// ---------- impressão ----------
+function pctLinha(ids,m){
+  return PCT.map(([k,t])=>{const ap=ids.filter(id=>aplica(id,k));if(!ap.length)return"";
+    const vals=[...new Set(ap.map(id=>reg(id,m).pct[k]??null))];
+    return `${esc(t)} <b>${vals.length===1?fmtP(vals[0]):"varia ("+vals.map(fmtP).join(" / ")+")"}</b>`}).filter(Boolean).join(" · ");
+}
+function prCard(id,m,big){
+  const l=L[id],c=calc(id,m),di=diasInfo(id,m),r=reg(id,m);
+  const comp=l.comp?`<div class="cp">${l.comp.map(([op,t])=>`${esc(t)}: <b>${fmt(r.comp[op]??null)}</b>`).join(" · ")}</div>`:"";
+  const rows=indDe(id).map(([k,t])=>{const v=c[k],md=v!=null&&di.du>0?v/di.du:null;
+    return `<tr><td>${t}</td><td><b>${fmt(v)}</b></td><td>${fmt1(md)}</td><td>${md==null?"—":fmt1(md/2)}</td></tr>`}).join("");
+  const ms=mensagens(id,m).filter(x=>x[0]==="w").map(x=>`<div class="nt">${esc(x[1])}</div>`).join("");
+  return `<div class="pc${big?" big":""}"><h3>${esc(l.nome)}</h3><div class="sub">${mesNome(m)} · ${TIPO[l.tipo]} · ${duSum(id,m)} dias úteis${r.folgas.length?" ("+r.folgas.length+" sem expediente)":""}</div>
+   ${comp}<div class="pv">${esc(l.rot)}: <span class="n">${fmt(c.vol)}</span> VOL.</div>
+   <table><thead><tr><th>Indicador</th><th>Meta</th><th>Por dia útil</th><th>Sábado</th></tr></thead><tbody>${rows}</tbody></table>${ms}</div>`;
+}
+function prLinha(id,m){
+  const l=L[id],c=calc(id,m),di=diasInfo(id,m),r=reg(id,m),md=k=>c[k]!=null&&di.du>0?c[k]/di.du:null;
+  const ms=mensagens(id,m).filter(x=>x[0]==="w").map(x=>`<div class="nt">${esc(x[1])}</div>`).join("");
+  return `<div class="pc" style="margin-bottom:5pt"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8pt"><h3>${esc(l.nome)}</h3><div class="sub">${mesNome(m)} · ${TIPO[l.tipo]} · ${duSum(id,m)} dias úteis${r.folgas.length?" ("+r.folgas.length+" sem expediente)":""}</div></div>
+   <div class="cp">Composição: ${l.comp.map(([op,t])=>`${esc(t)} <b>${fmt(r.comp[op]??null)}</b>`).join(" + ")} = <b>${fmt(c.vol)}</b></div>
+   <div class="pv">${esc(l.rot)}: <span class="n">${fmt(c.vol)}</span> VOL.</div>
+   <table><thead><tr><th></th>${IND_AUTO.map(([,t])=>`<th>${t}</th>`).join("")}</tr></thead><tbody>
+   <tr><td>Meta</td>${IND_AUTO.map(([k])=>`<td><b>${fmt(c[k])}</b></td>`).join("")}</tr>
+   <tr><td>Por dia útil</td>${IND_AUTO.map(([k])=>`<td>${fmt1(md(k))}</td>`).join("")}</tr>
+   <tr><td>Sábado</td>${IND_AUTO.map(([k])=>`<td>${md(k)==null?"—":fmt1(md(k)/2)}</td>`).join("")}</tr></tbody></table>${ms}</div>`;
+}
+function printHTML(){
+  const m=D.comp,ids=exibidas();
+  let h=`<div class="ph"><div><b>Metas Comerciais · Grupo Bastazini</b><span>${esc(nomeVisao())}</span></div><div class="m">${mesNome(m)}</div></div>
+   <div class="pp">Referências: ${pctLinha(ids,m)}</div>`;
+  if(D.sel==="TODAS"){
+    h+=`<table><thead><tr><th>Loja</th><th>Dias úteis</th><th>Vendas (vol.)</th><th>Leads</th><th>Agend.</th><th>Compar.</th><th>Test drive</th><th>Trade-in</th><th>Captação</th></tr></thead><tbody>`+
+    ids.map(id=>{const l=L[id],c=calc(id,m),r=reg(id,m),cam=l.tipo==="caminhoes";
+      const sub=[TIPO[l.tipo],l.comp?l.comp.map(([op,t])=>t+" "+fmt(r.comp[op]??null)).join(" + "):"",
+        ...mensagens(id,m).filter(x=>x[0]==="w").map(x=>"⚠ "+x[1])].filter(Boolean).join(" · ");
+      const na=`<td style="color:#9db3cc">n/a</td>`;
+      return `<tr><td><b>${esc(l.nome)}</b><small>${esc(sub)}</small></td><td>${duSum(id,m)}</td><td><b>${fmt(c.vol)}</b></td><td>${fmt(c.le)}</td><td>${fmt(c.ag)}</td><td>${fmt(c.co)}</td>${cam?na+na+na:`<td>${fmt(c.td)}</td><td>${fmt(c.ti)}</td><td>${fmt(c.cap)}</td>`}</tr>`}).join("")+`</tbody></table>`;
+    const dif=PCT.filter(([k])=>new Set(ids.filter(id=>aplica(id,k)).map(id=>reg(id,m).pct[k]??null)).size>1);
+    if(dif.length)h+=`<div class="rd">Percentuais por loja: `+ids.map(id=>`${esc(L[id].nome)} — `+dif.filter(([k])=>aplica(id,k)).map(([k,t])=>`${esc(t)} ${fmtP(reg(id,m).pct[k]??null)}`).join(", ")).join(" · ")+`</div>`;
+  }else if(D.sel==="GBS"){
+    const{T,n,inc}=totalGBS(m);
+    h+=`<div class="tot"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:13pt">GB SELECT TOTAL: ${fmt(T.vol)} VOL.</b><span style="font-size:8pt;color:#b9cde6">Manaus + Boa Vista + Belém${n<3?` · PARCIAL: ${n} de 3 lojas consideradas`:""}</span></div>
+      <table><thead><tr>${IND_AUTO.map(([k,t])=>`<th>${t}${inc[k]&&T[k]!=null?" (parcial)":""}</th>`).join("")}</tr></thead><tbody><tr>${IND_AUTO.map(([k])=>`<td>${fmt(T[k])}</td>`).join("")}</tr></tbody></table></div>
+      ${REG.map(id=>prLinha(id,m)).join("")}`;
+  }else h+=prCard(ids[0],m,true);
+  h+=`<div class="rd">Dias úteis: seg–sex = 1, sábado = 0,5, domingo = 0; média do sábado = metade da média do dia útil. Volumes arredondados para cima em cada etapa. “—” = não informado.</div>`;
+  return `<div class="pr">${h}</div>`;
+}
+function prepPrint(){
+  const p=$("print"),px=96/25.4,H=279*px;
+  p.innerHTML=printHTML();p.classList.add("medir");
+  const pr=p.firstElementChild;let z=1;
+  for(let i=0;i<3;i++){pr.style.zoom=1;pr.style.width=(194/z)+"mm";const h=pr.scrollHeight;const nz=Math.min(1,H/h);if(Math.abs(nz-z)<.005)break;z=nz}
+  pr.style.width=(194/z)+"mm";pr.style.zoom=z;p.classList.remove("medir");
+}
+window.addEventListener("beforeprint",prepPrint);
+
+// ---------- eventos ----------
+const sel=$("fLoja"),dem=LOJAS.filter(l=>!l.comp);
+sel.innerHTML=`<option value="TODAS">TODAS AS LOJAS</option><option value="GBS">GB SELECT (MANAUS, BOA VISTA E BELÉM)</option><option value="gbs_itz">GB SELECT IMPERATRIZ</option>`+
+  `<optgroup label="Lojas">${dem.map(l=>`<option value="${l.id}">${esc(l.nome)}</option>`).join("")}</optgroup>`+
+  `<optgroup label="Unidades GB Select (individual)">${REG.map(id=>`<option value="${id}">${esc(L[id].nome)}</option>`).join("")}</optgroup>`;
+sel.addEventListener("change",()=>{D.sel=sel.value;guardar(false);render()});
+$("fMes").addEventListener("change",e=>{if(mesOk(e.target.value)){D.comp=e.target.value;guardar(false);render()}});
+const mover=d=>{const[y,mo]=D.comp.split("-").map(Number),x=new Date(y,mo-1+d,1);D.comp=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");guardar(false);render()};
+$("mAnt").addEventListener("click",()=>mover(-1));$("mProx").addEventListener("click",()=>mover(1));
+$("bSalvar").addEventListener("click",salvar);
+$("bBaixar").addEventListener("click",baixar);
+$("bPrint").addEventListener("click",()=>{prepPrint();try{window.print()}catch(e){}
+  if(window.self!==window.top)toast("Se a janela de impressão não abrir aqui, use “Baixar HTML completo”, abra o arquivo no navegador e clique em Imprimir / PDF.",7000)});
+$("pct").addEventListener("input",e=>{const k=e.target.dataset.p;if(!k)return;const v=parse(e.target.value);
+  exibidas().forEach(id=>{if(aplica(id,k))reg(id,D.comp).pct[k]=v});guardar(true);refresh()});
+$("view").addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.v){reg(t.dataset.v,D.comp).vol=parse(t.value);guardar(true);refresh()}
+  else if(t.dataset.c){const[id,op]=t.dataset.c.split(":");reg(id,D.comp).comp[op]=parse(t.value);guardar(true);refresh()}});
+$("view").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.du){d.open?abertos.add(d.dataset.du):abertos.delete(d.dataset.du)}},true);
+$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  const addDia=(id,ids)=>{const i=document.querySelector(`[data-fd="${id}"]`),v=i&&i.value;
+    if(!v||v.slice(0,7)!==D.comp){toast("Escolha um dia dentro de "+mesNome(D.comp)+".");return}
+    const d=+v.slice(8,10);ids.forEach(x=>{const f=reg(x,D.comp).folgas;if(!f.includes(d))f.push(d)});
+    if(pesoDia(D.comp,d)===0)toast("Domingo já não conta como dia útil; o total não muda.");
+    guardar(true);render()};
+  if(b.dataset.add)addDia(b.dataset.add,[b.dataset.add]);
+  else if(b.dataset.addall){addDia(b.dataset.addall,exibidas());exibidas().forEach(id=>abertos.add(id));render()}
+  else if(b.dataset.rm){const[id,d]=b.dataset.rm.split(":");const f=reg(id,D.comp).folgas,i=f.indexOf(+d);if(i>=0)f.splice(i,1);guardar(true);render()}});
+
+// importa as metas digitadas no painel anterior (Funil da Meta de Vendas), uma única vez por navegador
+try{if(!localStorage.getItem(KEY_MIG)){const o=JSON.parse(localStorage.getItem(KEY_OLD)||"null");
+  const MAP={"Omoda Boa Vista":"omoda_bv","Volvo Belém":"volvo_bel","VW Tocauto Auto":"vw_toc","Mitsubishi Manaus":"mit_mao","Omoda Imperatriz":"omoda_itz","GWM Boa Vista":"gwm_bv","Mitsubishi Boa Vista":"mit_bv","Volvo Manaus":"volvo_mao"};
+  let n=0;if(o&&o.lojas)for(const nm in o.lojas){const id=MAP[nm],v=o.lojas[nm]&&o.lojas[nm].meta;if(id&&v>0){reg(id,D.comp).vol=v;n++}}
+  localStorage.setItem(KEY_MIG,"1");if(n){guardar(true);setTimeout(()=>toast(`Metas de ${n} lojas importadas do painel anterior para ${mesNome(D.comp)}. Confira e clique em Salvar.`,8000),300)}}}catch(e){}
+
+render();
+if(restaurado)setTimeout(()=>toast("Alterações ainda não salvas foram recuperadas deste navegador."),300);
+}
+</script>
+</body>
+</html>
