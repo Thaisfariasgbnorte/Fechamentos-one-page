@@ -1,507 +1,576 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Metas Comerciais GB</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
-<style id="css">
-/* VOICE: quadro de metas da diretoria comercial — direto, numérico, sem enfeite.
-   IDEA: a ficha mensal que o gerente recebe: nome da loja, meta de volume e o funil que ela exige.
-   PICTURE: cartões por loja com o volume em destaque e as seis metas do funil em números grandes.
-   COLOUR and TYPE: branco, azul escuro #0b2545 e azul claro #dbe8f6; campos editáveis em azul claro. Archivo.
-   LAYOUT: barra de filtros azul escura, faixa fina de percentuais, cartões em grade; impressão A4 retrato em 1 página. */
-:root{color-scheme:light;--bg:#fff;--ink:#0b2545;--navy:#0b2545;--blue:#1d5fa8;--sky:#dbe8f6;--sky2:#eef5fc;
-  --line:#c9daee;--muted:#5a6f88;--warn:#a35a00;--warnbg:#fff4e0}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Archivo",Arial,sans-serif;overflow-x:clip}
-button,input,select{font:inherit}
-.bar{background:var(--navy);color:#fff;padding:14px max(4vw,16px)}
-.bar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
-.brand h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.05;font-weight:800;font-stretch:110%}
-.brand p{margin:2px 0 0;color:#b9cde6;font-size:14px}
-.filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.filt label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#b9cde6}
-.filt select,.filt input{min-height:44px;border-radius:8px;border:1px solid #33557f;background:#fff;color:var(--navy);padding:6px 10px;font-weight:600;font-size:16px}
-.filt select{max-width:min(78vw,380px)}
-.mes{display:flex;gap:4px}
-.mes button{width:40px;min-height:44px;border-radius:8px;border:1px solid #33557f;background:#163a66;color:#fff;font-size:18px;cursor:pointer}
-.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #7ea6d6;background:transparent;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
-.btn.pri{background:#fff;color:var(--navy);border-color:#fff}
-.btn:hover{filter:brightness(1.08)}
-.st{font-size:13px;color:#b9cde6;width:100%;text-align:right}
-.st.dirty{color:#ffd28a}
-:focus-visible{outline:3px solid #6fb0ff;outline-offset:2px}
-.pct{background:var(--sky2);border-bottom:1px solid var(--line);padding:6px max(4vw,16px)}
-.pct-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;color:var(--muted)}
-.pct-in>b{font-weight:600;color:var(--navy)}
-.pi{display:flex;align-items:center;gap:4px;white-space:nowrap}
-.pi input{width:4.2em;min-height:32px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);text-align:right;font-size:14px;font-weight:600}
-.pi.dif input{border-color:var(--warn);background:var(--warnbg)}
-.pi.vaz input{border-style:dashed;border-color:var(--warn)}
-main,.avisos{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-.avisos:empty{display:none}
-.avisos{padding-top:12px}
-.av{background:var(--warnbg);color:#6b3c00;border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;font-size:14px;margin-bottom:6px}
-main{padding-top:18px;padding-bottom:40px}
-.vtit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:0 0 14px}
-.vtit h2{margin:0;font-size:clamp(20px,2.6vw,26px);font-weight:800;font-stretch:110%}
-.vtit span{color:var(--muted);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
-.grid.um{grid-template-columns:minmax(0,760px)}
-.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:12px}
-.card.usados{border-top:5px solid var(--blue)}.card.novos{border-top:5px solid var(--navy)}.card.caminhoes{border-top:5px solid #5d86b8}
-.ch{display:flex;justify-content:space-between;gap:10px;align-items:start}
-.ch h3{margin:0;font-size:21px;line-height:1.1;font-weight:800;font-stretch:108%}
-.ch p{margin:3px 0 0;color:var(--muted);font-size:14px}
-.chip{flex:none;background:var(--sky);color:var(--navy);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
-.comp{background:var(--sky2);border-radius:8px;padding:6px 10px}
-.comp small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
-.cr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-weight:600;font-size:15px}
-.cr input{width:5.2em}
-.vol{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:800;font-stretch:108%;font-size:clamp(20px,2.4vw,24px)}
-.vol .n{font-size:clamp(30px,4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
-.vin,.cr input{min-height:44px;border:1px solid #9fc0e4;border-radius:8px;background:var(--sky);color:var(--navy);text-align:right;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px}
-.vin{width:3.6em;font-size:clamp(28px,3.6vw,36px);font-stretch:110%}
-.vin::placeholder,.cr input::placeholder{color:#8aa3c0;font-weight:600}
-input[type=number]{-moz-appearance:textfield}
-input[type=number]::-webkit-inner-spin-button{opacity:.4}
-.ind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.k{background:var(--sky2);border-radius:8px;padding:8px 10px}
-.k span{display:block;font-size:13px;color:var(--muted);font-weight:600}
-.k b{display:block;font-size:clamp(24px,2.8vw,30px);line-height:1.1;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}
-.k small{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.k.na b{color:#9db3cc}
-@media(max-width:420px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.msg:empty{display:none}
-.msg p{margin:0 0 4px;font-size:13px;color:#6b3c00;background:var(--warnbg);padding:5px 8px;border-radius:6px}
-.msg p.inf{color:var(--muted);background:var(--sky2)}
-details.du{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
-details.du summary{cursor:pointer;color:var(--navy);font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;list-style-position:inside}
-.dux{color:var(--muted);font-size:13px;margin:4px 0 8px}
-.fadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.fadd input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--navy)}
-.sb{min-height:40px;padding:4px 12px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips span{display:inline-flex;align-items:center;gap:4px;background:var(--sky);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600}
-.chips button{border:0;background:transparent;color:var(--navy);font-size:16px;width:30px;height:30px;border-radius:99px;cursor:pointer}
-.total{background:var(--navy);color:#fff;border-radius:12px;padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
-.total .ch p{color:#b9cde6}.total .chip{background:#1d4675;color:#fff}
-.total .k{background:#163a66}.total .k span,.total .k small{color:#b9cde6}
-.total .ind{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media(max-width:760px){.total .ind{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.parc{display:inline-block;background:#ffd28a;color:#4a2a00;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
-.rod{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.5}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,560px);box-shadow:0 6px 24px rgba(11,37,69,.3);opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:600px){.pct-in{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pct-in>*{flex:none}.acts{width:100%}.acts .btn{flex:1 1 auto}.st{text-align:left}.filt{width:100%}.filt label{flex:1 1 100%}.filt select{max-width:none;width:100%}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Metas comerciais por loja | Grupo Bastazini</title>
+  <style>
+    :root{--navy:#123454;--blue:#215c8e;--pale:#eef6fd;--line:#d8e7f3;--muted:#526b80;--sky:#b9def9;--warn:#844019}
+    *{box-sizing:border-box}body{margin:0;background:#f3f8fc;color:var(--navy);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1250px;margin:0 auto;padding:24px}button,input{font:inherit}button,input,summary{outline-offset:3px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #7ebff0}[hidden]{display:none!important}button{border:0;border-radius:7px;padding:9px 13px;background:var(--blue);color:white;cursor:pointer;font-size:14px;font-weight:650;min-height:40px}button:hover{background:var(--navy)}button.secondary{background:#e5f0fa;color:var(--navy)}input{color:var(--navy);background:white;border:1px solid #bad0e2;border-radius:6px;padding:8px 10px;min-width:0}input[aria-invalid=true]{border-color:var(--warn)}.toolbar{display:flex;gap:14px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}.month-field{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600}.month-field input{font-size:14px;padding:7px 9px;min-height:40px}.actions{display:flex;gap:8px;flex-wrap:wrap}.sheet{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 5px 20px #12345405}.sheet-head{padding:22px 25px 18px;display:flex;justify-content:space-between;align-items:end;gap:18px;border-top:5px solid var(--navy)}.brand{font-size:12px;color:var(--blue);font-weight:750;letter-spacing:.13em;margin-bottom:9px}.sheet-head h1{font-size:27px;line-height:1.2;margin:0;font-weight:750}.sheet-head p{font-size:14px;color:var(--muted);margin:7px 0 0}.kind{font-size:12px;color:var(--blue);background:var(--pale);padding:5px 10px;border:1px solid var(--line);border-radius:20px;white-space:nowrap}.rules{padding:12px 24px;background:#f4f9fe;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.rules-caption{font-size:12px;color:var(--muted);font-weight:650;margin-bottom:7px}.rules-list{display:flex;gap:7px 17px;flex-wrap:wrap;align-items:center}.rule{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}.rule input{font-size:14px;font-weight:750;width:53px;height:28px;padding:2px 3px;border:0;border-bottom:1px solid #9cbad1;border-radius:0;background:transparent;text-align:center;color:var(--navy);appearance:textfield}.rule input::-webkit-inner-spin-button,.rule input::-webkit-outer-spin-button{appearance:none;margin:0}.rule .pct{font-weight:700;color:var(--navy)}.rule-error{font-size:12px;color:var(--warn);margin:7px 0 0}.rule-error:empty{display:none}.target{padding:25px}.volume-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.volume-label{font-size:24px;line-height:1.25;font-weight:750}.volume-input{font-size:36px;line-height:1.2;font-weight:800;width:130px;padding:4px 9px;background:#f2f8fe;border-color:#aacde8;text-align:center}.volume-total{font-size:40px;line-height:1.2;font-weight:800;color:var(--blue);min-width:55px}.volume-unit{font-size:17px;font-weight:700;color:var(--muted)}.example{font-size:12px;color:var(--blue);margin:-5px 0 17px}.composition-title{font-size:13px;color:var(--muted);margin:0 0 9px;font-weight:600}.composition{display:grid;grid-template-columns:repeat(var(--parts),minmax(0,1fr));gap:10px;max-width:830px;margin-bottom:10px}.part{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f4f9fe;border:1px solid var(--line);border-radius:8px;padding:11px 13px}.part-name{font-size:14px;font-weight:650}.part input{font-size:22px;font-weight:750;width:77px;padding:3px 7px;background:white;text-align:center}.composition-status{font-size:13px;color:var(--muted);min-height:19px;margin:0 0 18px}.composition-status.warning,.input-error{color:var(--warn)}.input-error{font-size:13px;margin:-4px 0 14px}.input-error:empty{display:none}.metric-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin-top:18px}.metric-grid.truck{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{border:1px solid #cedfeb;border-top:3px solid #a9d6f5;border-radius:9px;padding:16px 12px 18px;background:white;min-width:0}.metric-name{display:block;color:var(--muted);font-size:12px;letter-spacing:.015em;font-weight:700;min-height:35px}.metric-value{display:block;font-size:34px;line-height:1.2;color:var(--navy);font-weight:800;overflow-wrap:anywhere}.metric-note{font-size:12px;color:var(--muted);margin:13px 0 0}.truck-note{font-size:13px;color:var(--muted);margin:12px 0 0}.truck-note:empty{display:none}.calendar{margin-top:18px;border:1px solid var(--line);background:#fff;border-radius:10px}.calendar summary{padding:12px 15px;cursor:pointer;font-size:14px;font-weight:600;color:var(--blue)}.calendar summary .subtle{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}.calendar-body{border-top:1px solid var(--line);padding:17px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.calendar-body label{font-size:14px;font-weight:650;display:flex;flex-direction:column;gap:7px}.calendar-body input{width:100%;max-width:450px}.calendar-body p{font-size:13px;color:var(--muted);margin:8px 0 0}.calendar-body .input-error{color:var(--warn)}.calendar-count{font-size:15px;font-weight:650;margin-bottom:8px}.daily-table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}.daily-table th,.daily-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right}.daily-table th:first-child,.daily-table td:first-child{text-align:left}.daily-table th{font-weight:650;color:var(--muted)}.status{font-size:13px;color:var(--muted);min-height:20px;margin:12px 2px 0}.page-footer{font-size:12px;color:var(--muted);margin-top:10px}.status:empty{min-height:0;margin:0}.page-footer strong{font-weight:650}
+    @media(max-width:1050px){.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.composition{grid-template-columns:1fr;max-width:550px}.metric-name{min-height:20px}}
+    @media(max-width:620px){main{padding:15px}.sheet-head,.target{padding:18px}.sheet-head{align-items:start;flex-direction:column;gap:10px}.sheet-head h1{font-size:23px}.rules{padding:12px 18px}.rules-list{gap:8px 12px}.toolbar{gap:10px}.actions{width:100%}.actions button{flex:1;padding:9px}.metric-grid,.metric-grid.truck{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:13px 11px}.metric-value{font-size:30px}.metric-name{font-size:11px;min-height:30px}.volume-label{font-size:21px}.volume-input{font-size:32px;width:105px}.volume-total{font-size:35px}.calendar-body{grid-template-columns:1fr}.calendar summary .subtle{display:block;margin:4px 0 0}}
 
-/* ---------- impressão (A4 retrato, 1 página) ---------- */
-#print{display:none}
-#print.medir{display:block;position:absolute;left:-10000px;top:0;visibility:hidden}
-.pr{width:194mm;font:10pt/1.3 "Archivo",Arial,sans-serif;color:#0b2545;background:#fff}
-.pr .ph{display:flex;justify-content:space-between;align-items:end;border-bottom:2.5pt solid #0b2545;padding-bottom:4pt;margin-bottom:4pt}
-.pr .ph b{font-size:15pt;font-weight:800}
-.pr .ph span{display:block;font-size:10pt;color:#3d5a7d}
-.pr .ph .m{font-size:13pt;font-weight:800;text-align:right}
-.pr .pp{font-size:7.5pt;color:#5a6f88;margin-bottom:6pt;border-bottom:.5pt solid #c9daee;padding-bottom:3pt}
-.pr .pp b{color:#0b2545}
-.pr .pc{border:1pt solid #c9daee;border-top:3pt solid #0b2545;border-radius:5pt;padding:6pt 7pt;break-inside:avoid}
-.pr .pc h3{margin:0;font-size:12pt;font-weight:800}
-.pr .pc .sub{font-size:8pt;color:#5a6f88}
-.pr .pv{font-size:13pt;font-weight:800;margin:4pt 0}
-.pr .pv .n{font-size:19pt}
-.pr .cp{font-size:8.5pt;background:#eef5fc;padding:3pt 5pt;border-radius:3pt;margin-top:3pt}
-.pr table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-.pr th{font-size:7.5pt;color:#5a6f88;font-weight:600;text-align:right;border-bottom:1pt solid #0b2545;padding:2pt 3pt;white-space:nowrap}
-.pr td{font-size:9pt;text-align:right;border-bottom:.5pt solid #dbe8f6;padding:2.5pt 3pt;white-space:nowrap}
-.pr th:first-child,.pr td:first-child{text-align:left;white-space:normal}
-.pr td b{font-size:10.5pt}
-.pr td small{display:block;font-size:7pt;color:#5a6f88;white-space:normal}
-.pr .tot{background:#0b2545;color:#fff;border-radius:5pt;padding:6pt 8pt;margin-bottom:6pt}
-.pr .tot table th{color:#b9cde6;border-color:#b9cde6}.pr .tot table td{border-color:#1d4675;font-size:11pt;font-weight:800}
-.pr .nt{font-size:7.5pt;color:#8a4b00;margin-top:3pt}
-.pr .big .pv .n{font-size:30pt}.pr .big h3{font-size:18pt}.pr .big td{font-size:12pt;padding:5pt 4pt}.pr .big th{font-size:9pt}
-.pr .rd{font-size:7pt;color:#5a6f88;margin-top:6pt}
-@page{size:A4 portrait;margin:8mm}
+    select{font:inherit;outline-offset:3px}select:focus-visible{outline:3px solid #7ebff0}.filter-bar{background:#123454;color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #12345418}.filter-inner{max-width:1250px;margin:auto;padding:13px 24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}.bar-brand{font-size:13px;font-weight:800;letter-spacing:.09em;white-space:nowrap;color:#d5edff}.filter-field{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;font-weight:650}.filter-field select{border:0;border-bottom:1px solid #82accb;border-radius:0;padding:8px 30px 8px 5px;background:#123454;color:#fff;width:100%;min-width:0;max-width:100%;font-size:14px;font-weight:600;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%23ffffff' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center}.filter-field select option{background:#fff;color:#123454;font-size:14px}.filter-field input{width:169px;padding:7px 8px;font-size:14px;color:#123454;border:1px solid #a8c7dd}.view-heading h1{font-size:24px;line-height:1.2;margin:0 0 5px}.view-heading p{font-size:13px;color:var(--muted);margin:0}.toolbar{align-items:center}.rule-box{border:1px solid var(--line);border-radius:10px;margin-bottom:18px}.rules-help{font-size:12px;color:var(--muted);margin:8px 0 0}.rules input[data-mixed=true]{width:62px}.store-sheet{margin-bottom:20px}.sheet-head h2{font-size:23px;line-height:1.2;margin:0;font-weight:750}.store-sheet .sheet-head{border-top:4px solid var(--navy);padding-top:18px;padding-bottom:14px}.store-sheet .calendar{margin:0 25px 20px}.store-sheet .target{padding-top:21px;padding-bottom:17px}.page-footer{padding-bottom:15px}
+    @media(max-width:800px){.filter-inner{grid-template-columns:minmax(0,1fr) auto;gap:12px}.bar-brand{display:none}.filter-field{gap:6px}.filter-field select{font-size:12px}.filter-field input{width:155px}.filter-inner{padding-left:16px;padding-right:16px}}
+    @media(max-width:560px){.filter-inner{grid-template-columns:1fr;gap:7px;padding-top:10px;padding-bottom:10px}.filter-field{justify-content:space-between}.filter-field select{max-width:calc(100% - 47px);font-size:12px}.filter-field input{width:175px}.view-heading h1{font-size:22px}.store-sheet .calendar{margin:0 18px 18px}.sheet-head h2{font-size:21px}.rules{padding:12px 16px}.rules-help{font-size:11px}}
+    .regional-summary .sheet-head{background:#eaf4fc;border-top-color:#2a75ad}.regional-summary .target{background:#f8fbff}.regional-summary .metric{background:#fff}.regional-coverage{display:block;font-size:12px;font-weight:600;color:#526b80;margin-top:7px}.volume-line .regional-coverage{margin-top:0;margin-left:4px}.regional-summary .volume-total{color:#215c8e}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:0 0 18px;overflow-x:auto}
+.tabs .tab{background:transparent;color:var(--muted);border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;margin-bottom:-2px;padding:10px 18px;font-size:15px;font-weight:700;white-space:nowrap}
+.tabs .tab:hover{background:#e5f0fa;color:var(--navy)}
+.tabs .tab[aria-selected=true]{background:#fff;color:var(--navy);border-color:var(--line);border-bottom:2px solid #fff}
+.consol-wrap{background:#fff;border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:15px;overflow:hidden;box-shadow:0 5px 20px #12345405}
+.consol-head{padding:18px 22px 14px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.consol-head h2{margin:0;font-size:23px;line-height:1.2}.consol-head p{margin:5px 0 0;font-size:13px;color:var(--muted)}
+.consol-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+table.consol{border-collapse:collapse;width:100%;min-width:900px;font-variant-numeric:tabular-nums}
+.consol th{background:#123454;color:#fff;font-size:12px;font-weight:700;text-align:right;padding:10px 9px;white-space:nowrap;position:sticky;top:0}
+.consol th:first-child,.consol td:first-child{text-align:left}
+.consol td{border-bottom:1px solid var(--line);padding:9px;text-align:right;font-size:17px;font-weight:750;white-space:nowrap;vertical-align:top}
+.consol td:first-child{white-space:normal;font-weight:400;min-width:240px}
+.consol td small{display:block;font-size:11px;font-weight:600;color:var(--warn)}
+.consol .na{color:#a9bccc;font-weight:500;font-size:13px}
+.consol .muted{color:var(--muted);font-weight:500;font-size:14px}
+.consol .store-link{background:none;color:var(--navy);padding:0;min-height:0;font-size:15px;font-weight:750;text-align:left;text-decoration:underline;text-decoration-color:#b9cfe0;text-underline-offset:3px;border-radius:3px}
+.consol .store-link:hover{background:none;color:var(--blue)}
+.consol .detail{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.consol tr.group td{background:#eaf4fc;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.08em;padding:7px 9px}
+.consol tr.regional td{background:#f4f9fe}
+.consol tr.regional td:first-child{font-weight:750;color:#215c8e}
+.consol tr.subtotal td{background:#f6faff;border-top:1px solid #9cbad1;font-weight:800}
+.consol tr.subtotal td:first-child{font-weight:750}
+.consol tr.grand td{background:#123454;color:#fff;font-size:18px;font-weight:800;border-bottom:0}
+.consol tr.grand td small{color:#ffd28a}.consol tr.grand .detail{color:#b9d3ea}.consol tr.grand .na{color:#7f9ab3}
+.consol-note{font-size:12px;color:var(--muted);margin:0;padding:12px 22px 16px}
+#print-sheet .print-consol{width:100%;border-collapse:collapse;font-size:8pt;table-layout:auto}
+#print-sheet .print-consol th{background:#123454;color:#fff;font-size:7pt;line-height:1.2;text-align:center;padding:1.8mm 1mm;border:1px solid #123454}
+#print-sheet .print-consol th:first-child{text-align:left;padding-left:2mm}
+#print-sheet .print-consol td{border:1px solid #d8e7f3;text-align:center;font-weight:700;padding:1mm;font-size:9pt}
+#print-sheet .print-consol td:first-child{text-align:left;font-weight:400;padding-left:2mm;font-size:8pt}
+#print-sheet .print-consol td small{display:block;font-size:6pt;font-weight:400;color:#844019}
+#print-sheet .print-consol .detail{display:block;font-size:6.5pt;color:#526b80}
+#print-sheet .print-consol .na{color:#9db3cc;font-weight:400;font-size:7pt}
+#print-sheet .print-consol .muted{font-weight:400}
+#print-sheet .print-consol tr.group td{background:#eaf4fc;color:#215c8e;font-size:7pt;font-weight:800;letter-spacing:.08em;padding:1mm 2mm}
+#print-sheet .print-consol tr.regional td{background:#f1f7fc}
+#print-sheet .print-consol tr.subtotal td{background:#f6faff;font-weight:800}
+#print-sheet .print-consol tr.grand td{background:#123454;color:#fff;font-weight:800}
+#print-sheet .print-consol tr.grand td small{color:#ffd28a}
+#print-sheet .print-consol tr.grand .detail{color:#b9d3ea}
+#print-sheet .print-consol tr{break-inside:avoid;page-break-inside:avoid}
+#print-sheet{display:none;width:190mm;color:#123454;font:10pt/1.35 Arial,Helvetica,sans-serif;--print-scale:1}
+#print-sheet *{box-sizing:border-box}
+#print-sheet .print-brand{margin:0 0 2mm;color:#215c8e;font-size:8pt;letter-spacing:.12em;font-weight:700}
+#print-sheet .print-header{width:100%;border-collapse:collapse;margin:0 0 4mm}
+#print-sheet .print-header td{padding:0;vertical-align:top}
+#print-sheet .print-header td:last-child{text-align:right;white-space:nowrap;font-size:10pt;font-weight:700;padding-top:1mm}
+#print-sheet h1{font-size:21pt;line-height:1.1;margin:0 0 2mm}
+#print-sheet .print-caption{font-size:9pt;color:#526b80;margin:0;max-width:132mm}
+#print-sheet .print-rules{border:1px solid #d8e7f3;background:#f1f7fc;padding:2.5mm 3mm;margin-bottom:4mm;border-radius:2mm;font-size:7.6pt;line-height:1.55}
+#print-sheet .print-rule{display:inline-block;margin-right:3mm}
+#print-sheet .print-rule strong{color:#123454}
+#print-sheet .print-card{border:1px solid #cbdfea;border-radius:2.3mm;margin:0 0 3mm;break-inside:avoid;page-break-inside:avoid;background:#fff}
+#print-sheet .print-card-heading{padding:2mm 3.5mm;background:#f1f7fc;border-top:1mm solid #123454;border-radius:2.1mm 2.1mm 0 0}
+#print-sheet h2{font-size:12pt;line-height:1.15;margin:0}
+#print-sheet .print-total .print-card-heading{background:#deeffb;border-top-color:#2a75ad}
+#print-sheet .print-card-body{padding:1.8mm 3.5mm 2mm}
+#print-sheet .print-volume{font-size:9pt;margin:0 0 1mm}
+#print-sheet .print-volume strong{font-size:19pt;color:#215c8e;line-height:1.15;margin:0 1mm}
+#print-sheet .print-composition{font-size:8pt;margin:0 0 1.2mm;color:#526b80}
+#print-sheet .print-composition strong{color:#123454}
+#print-sheet .print-metrics{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
+#print-sheet .print-metrics th{font-size:7pt;color:#526b80;font-weight:700;padding:1.6mm 1mm 1mm;background:#f5f9fd;border:1px solid #d8e7f3;vertical-align:top;text-align:center}
+#print-sheet .print-metrics td{font-size:17pt;font-weight:700;padding:1mm 1mm 1.6mm;border:1px solid #d8e7f3;border-top:0;text-align:center;vertical-align:top;overflow-wrap:anywhere}
+#print-sheet .print-coverage{display:block;font-size:6.7pt;font-weight:400;line-height:1.2;color:#526b80;margin-top:1mm}
+#print-sheet .print-volume .print-coverage{display:inline;margin:0 0 0 2mm;white-space:nowrap}
+#print-sheet .print-value-long{font-size:11pt;overflow-wrap:anywhere}
+#print-sheet .print-meta{font-size:7.5pt;color:#526b80;margin:1.4mm 0 0;line-height:1.35}
+#print-sheet .print-warning{color:#844019}
+#print-sheet .print-footer{font-size:7.4pt;color:#526b80;line-height:1.4;margin-top:3mm;padding-top:2mm;border-top:1px solid #d8e7f3}
+#print-sheet .print-footer p{margin:0 0 1mm}
+#print-sheet .print-overview{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.5pt}
+#print-sheet .print-overview col:first-child{width:29%}
+#print-sheet .print-overview col:not(:first-child){width:10.1428%}
+#print-sheet .print-overview th{background:#123454;color:#fff;font-size:7.4pt;line-height:1.2;text-align:center;padding:2.3mm 1mm;border:1px solid #123454}
+#print-sheet .print-overview th:first-child{text-align:left;padding-left:2mm}
+#print-sheet .print-overview td{border:1px solid #d8e7f3;vertical-align:middle;text-align:center;font-weight:700;padding:1.1mm 1mm;overflow-wrap:anywhere}
+#print-sheet .print-overview td:first-child{text-align:left;font-weight:400;padding-left:2mm}
+#print-sheet .print-overview tr{break-inside:avoid;page-break-inside:avoid}
+#print-sheet .print-overview tr:nth-child(even){background:#f6faff}
+#print-sheet .print-overview .print-total{background:#e2f1fc}
+#print-sheet .print-store-name{font-weight:700;font-size:8.2pt;line-height:1.2;display:block}
+#print-sheet .print-store-detail{font-size:6.8pt;font-weight:400;line-height:1.25;display:block;margin-top:.8mm;color:#526b80}
+#print-sheet .print-overview .print-coverage{font-size:6.2pt}
+#print-sheet .print-overview .print-value-long{font-size:7pt}
+#print-sheet.print-single .print-card-heading{padding:5mm}
+#print-sheet.print-single h2{font-size:16pt}
+#print-sheet.print-single .print-card-body{padding:5mm}
+#print-sheet.print-single .print-volume{font-size:11pt;margin-bottom:4mm}
+#print-sheet.print-single .print-volume strong{font-size:29pt}
+#print-sheet.print-single .print-composition{font-size:9pt;margin-bottom:4mm}
+#print-sheet.print-single .print-metrics th{font-size:7.5pt;padding:3mm 1mm 2mm}
+#print-sheet.print-single .print-metrics td{font-size:23pt;padding:2mm 1mm 4mm}
+#print-sheet.print-single .print-meta{font-size:8.5pt;margin-top:4mm}
+@page{size:A4 portrait;margin:10mm}
 @media print{
-  html,body{background:#fff}
-  #root,#toast{display:none!important}
-  #print{display:block!important;position:static!important;visibility:visible!important}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{margin:0!important;padding:0!important;background:#fff!important;min-width:0;width:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body>*:not(#print-sheet){display:none!important}
+  #print-sheet{display:block!important;zoom:var(--print-scale,1);margin:0 auto;max-width:none}
 }
-</style>
+  </style>
 </head>
 <body>
-<div id="root">
-<header class="bar">
-  <div class="bar-in">
-    <div class="brand"><h1>Metas Comerciais · Grupo Bastazini</h1><p>Metas mensais por loja, calculadas a partir da meta de vendas em volume</p></div>
-    <div class="filt">
-      <label>Loja<select id="fLoja"></select></label>
-      <label>Mês/Ano<span class="mes"><button type="button" id="mAnt" aria-label="Mês anterior">‹</button><input type="month" id="fMes" required><button type="button" id="mProx" aria-label="Próximo mês">›</button></span></label>
-    </div>
-    <div class="acts">
-      <button type="button" class="btn pri" id="bSalvar">Salvar</button>
-      <button type="button" class="btn" id="bBaixar">Baixar HTML completo</button>
-      <button type="button" class="btn" id="bPrint">Imprimir / PDF</button>
-      <div class="st" id="status"></div>
-    </div>
-  </div>
-</header>
-<div class="pct"><div class="pct-in" id="pct"></div></div>
-<div class="avisos" id="avisos"></div>
-<main id="view"></main>
-<main><p class="rod">Como funciona: digite a meta de vendas em volume (ou a composição de usados nas lojas GB Select) e o funil é calculado de trás para frente, arredondando para cima em cada etapa. Campo vazio aparece como “—” e não conta como zero; 0 digitado conta como meta preenchida. Dias úteis: segunda a sexta = 1, sábado = 0,5, domingo = 0 — a média do sábado é metade da média do dia útil. Cada mês/ano guarda suas próprias metas, percentuais e dias sem expediente. <b>Salvar</b> grava no link (ou neste navegador, quando aberto como arquivo); <b>Baixar HTML completo</b> gera o arquivo com todas as lojas e meses, pronto para encaminhar aos gerentes.</p></main>
-</div>
-<div id="print" aria-hidden="true"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<script id="dados" type="application/json">{"versao":1,"salvo":null,"comp":"2026-12","sel":"TODAS","meses":{"2026-12":{"gwm_bv":{"vol":19,"pct":{"la":20,"ac":30,"ct":70,"tv":33,"ti":50,"cap":20},"folgas":[]},"gbs_mao":{"vol":null,"comp":{"mit_mao":16,"mg_mao":4,"volvo_mao":9},"pct":{"la":20,"ac":30,"ct":70,"tv":33,"ti":50,"cap":20},"folgas":[]}}}}</script>
-<script id="app">
-{
-const LOJAS=[
- {id:"gwm_bv",nome:"GWM BOA VISTA",tipo:"novos",rot:"GWM NOVOS"},
- {id:"omoda_itz",nome:"OMODA IMPERATRIZ",tipo:"novos",rot:"OMODA NOVOS"},
- {id:"omoda_bv",nome:"OMODA BOA VISTA",tipo:"novos",rot:"OMODA NOVOS"},
- {id:"mit_mao",nome:"MITSUBISHI MANAUS",tipo:"novos",rot:"MITSUBISHI NOVOS"},
- {id:"mg_mao",nome:"MG MANAUS",tipo:"novos",rot:"MG NOVOS"},
- {id:"volvo_bel",nome:"VOLVO BELÉM",tipo:"novos",rot:"VOLVO NOVOS"},
- {id:"gbs_mao",nome:"GB SELECT MANAUS",tipo:"usados",rot:"GB SELECT MANAUS",comp:[["mit_mao","MIT MANAUS"],["mg_mao","MG MANAUS"],["volvo_mao","VOLVO MANAUS"]]},
- {id:"vw_toc",nome:"VW TOCAUTO AUTO",tipo:"novos",rot:"VW NOVOS"},
- {id:"volvo_mao",nome:"VOLVO MANAUS",tipo:"novos",rot:"VOLVO NOVOS"},
- {id:"gbs_itz",nome:"GB SELECT IMPERATRIZ",tipo:"usados",rot:"GB SELECT IMPERATRIZ",comp:[["omoda_itz","OMODA IMPERATRIZ"],["vw_toc","TOCAUTO AUTO IMPERATRIZ"]]},
- {id:"mit_bv",nome:"MITSUBISHI BOA VISTA",tipo:"novos",rot:"MITSUBISHI NOVOS"},
- {id:"vwc_itz",nome:"VW CAMINHÕES IMPERATRIZ",tipo:"caminhoes",rot:"VW CAMINHÕES"},
- {id:"gbs_bv",nome:"GB SELECT BOA VISTA",tipo:"usados",rot:"GB SELECT BOA VISTA",comp:[["omoda_bv","OMODA BOA VISTA"],["mit_bv","MIT BOA VISTA"],["gwm_bv","GWM BOA VISTA"]]},
- {id:"vwc_bal",nome:"VW CAMINHÕES BALSAS",tipo:"caminhoes",rot:"VW CAMINHÕES"},
- {id:"gbs_bel",nome:"GB SELECT BELÉM",tipo:"usados",rot:"GB SELECT BELÉM",comp:[["volvo_bel","VOLVO BELÉM"]]}];
-const L=Object.fromEntries(LOJAS.map(l=>[l.id,l]));
-const REG=["gbs_mao","gbs_bv","gbs_bel"];
-const TIPO={novos:"Novos",usados:"Usados",caminhoes:"Caminhões"};
-// chave, rótulo curto, padrão, a quem se aplica
-const PCT=[["la","Lead → Agend.",20,"todos"],["ac","Agend. → Compar.",30,"todos"],["ct","Compar. → Test drive (mín.)",70,"auto"],
-  ["tv","Test drive → Venda",33,"auto"],["ti","Trade-in (% vendas)",50,"auto"],["cap","Captação (% vendas)",20,"auto"],
-  ["cv","Compar. → Venda caminhões",null,"cam"]];
-const aplica=(id,k)=>{const a=PCT.find(p=>p[0]===k)[3],cam=L[id].tipo==="caminhoes";return a==="todos"||(a==="cam"?cam:!cam)};
-const IND_AUTO=[["le","Leads"],["ag","Agendamentos"],["co","Comparecimentos"],["td","Test drives"],["ti","Trade-in"],["cap","Captação"]];
-const IND_CAM=[["le","Leads"],["ag","Agendamentos"],["co","Comparecimentos"]];
-const indDe=id=>L[id].tipo==="caminhoes"?IND_CAM:IND_AUTO;
-const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-const SEM=["dom","seg","ter","qua","qui","sex","sáb"];
-const KEY="metas-comerciais-gb-v1",KEY_OLD="funil-meta-vendas-v1",KEY_MIG="metas-comerciais-gb-migrou";
+  <div class="filter-bar"><div class="filter-inner">
+    <div class="bar-brand">GB · METAS</div>
+    <label class="filter-field">Loja: <select id="store-filter" aria-label="Loja"><option value="all">TODAS AS LOJAS</option></select></label>
+    <label class="filter-field">Mês/Ano: <input id="month" type="month" min="1000-01" max="9999-12" value="2026-12" aria-label="Mês e ano"></label>
+  </div></div>
+  <main>
+    <div class="toolbar"><div class="view-heading"><h1>Metas mensais</h1><p id="view-caption">15 lojas · Dezembro de 2026</p></div><div class="actions"><button class="secondary" id="save" type="button">Salvar</button><button id="export" type="button">Baixar HTML completo</button><button class="secondary" id="print" type="button" title="PDF em A4 retrato · uma página da seleção">Imprimir / PDF</button></div></div>
+    <div class="tabs" role="tablist" aria-label="Visualização"><button type="button" class="tab" role="tab" id="tab-cards" data-tab="cards" aria-controls="store-cards">Metas por loja</button><button type="button" class="tab" role="tab" id="tab-consolidated" data-tab="consolidated" aria-controls="consolidated">Consolidado</button></div>
+    <section class="rules rule-box" aria-label="Regras de conversão"><div class="rules-caption">REGRAS DE CONVERSÃO · LOJAS EXIBIDAS</div><div id="rules" class="rules-list"></div><p id="rules-help" class="rules-help"></p><p id="rate-error" class="rule-error" role="status"></p></section>
+    <div id="store-cards" role="tabpanel" aria-labelledby="tab-cards"></div>
+    <div id="consolidated" role="tabpanel" aria-labelledby="tab-consolidated" hidden></div>
+    <p id="status" class="status" role="status"></p>
+    <footer class="page-footer">Grupo Bastazini · Metas mensais editáveis · 15 lojas em um único arquivo</footer>
+  </main>
+  <section id="print-sheet" aria-hidden="true"></section>
+  <script id="embedded" type="application/json">{"schema": 4, "documentId": "gb-metas-unificado-2026-12", "updatedAt": 0, "month": "2026-12", "filter": "all", "settings": {"gwm-bv": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "omoda-itz": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "omoda-bv": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "mit-mao": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "mg-mao": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "volvo-bel": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "select-mao": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "vw-auto": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "volvo-mao": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "select-itz": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "mit-bv": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "truck-itz": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "select-bv": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "truck-bls": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}, "select-bel": {"rates": [20, 30, 70, 33, 50, 20], "truckRate": ""}}, "periods": {"2026-12": {"stores": {"gwm-bv": {"goal": "19", "parts": {}, "daysOff": "", "example": true, "legacyGoal": ""}, "omoda-itz": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "omoda-bv": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "mit-mao": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "mg-mao": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "volvo-bel": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "select-mao": {"goal": "", "parts": {"mit-mao": "16", "mg-mao": "4", "volvo-mao": "9"}, "daysOff": "", "example": true, "legacyGoal": ""}, "vw-auto": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "volvo-mao": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "select-itz": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "mit-bv": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "truck-itz": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "select-bv": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "truck-bls": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}, "select-bel": {"goal": "", "parts": {}, "daysOff": "", "example": false, "legacyGoal": ""}}}}}</script>
+  <script id="app">
+const STORES = [{"id": "gwm-bv", "name": "GWM BOA VISTA", "kind": "new", "volumeLabel": "GWM NOVOS", "parts": []}, {"id": "omoda-itz", "name": "OMODA IMPERATRIZ", "kind": "new", "volumeLabel": "OMODA IMPERATRIZ", "parts": []}, {"id": "omoda-bv", "name": "OMODA BOA VISTA", "kind": "new", "volumeLabel": "OMODA BOA VISTA", "parts": []}, {"id": "mit-mao", "name": "MITSUBISHI MANAUS", "kind": "new", "volumeLabel": "MITSUBISHI MANAUS", "parts": []}, {"id": "mg-mao", "name": "MG MANAUS", "kind": "new", "volumeLabel": "MG MANAUS", "parts": []}, {"id": "volvo-bel", "name": "VOLVO BELÉM", "kind": "new", "volumeLabel": "VOLVO BELÉM", "parts": []}, {"id": "select-mao", "name": "GB SELECT MANAUS", "kind": "used", "volumeLabel": "GB SELECT MANAUS", "parts": [{"id": "mit-mao", "label": "MIT MANAUS"}, {"id": "mg-mao", "label": "MG MANAUS"}, {"id": "volvo-mao", "label": "VOLVO MANAUS"}]}, {"id": "vw-auto", "name": "VW TOCAUTO AUTO", "kind": "new", "volumeLabel": "VW TOCAUTO AUTO", "parts": []}, {"id": "volvo-mao", "name": "VOLVO MANAUS", "kind": "new", "volumeLabel": "VOLVO MANAUS", "parts": []}, {"id": "select-itz", "name": "GB SELECT IMPERATRIZ", "kind": "used", "volumeLabel": "GB SELECT IMPERATRIZ", "parts": [{"id": "omoda-itz", "label": "OMODA IMPERATRIZ"}, {"id": "vw-auto", "label": "TOCAUTO AUTO IMPERATRIZ"}]}, {"id": "mit-bv", "name": "MITSUBISHI BOA VISTA", "kind": "new", "volumeLabel": "MITSUBISHI BOA VISTA", "parts": []}, {"id": "truck-itz", "name": "VW CAMINHÕES IMPERATRIZ", "kind": "truck", "volumeLabel": "VW CAMINHÕES IMPERATRIZ", "parts": []}, {"id": "select-bv", "name": "GB SELECT BOA VISTA", "kind": "used", "volumeLabel": "GB SELECT BOA VISTA", "parts": [{"id": "omoda-bv", "label": "OMODA BOA VISTA"}, {"id": "mit-bv", "label": "MIT BOA VISTA"}, {"id": "gwm-bv", "label": "GWM BOA VISTA"}]}, {"id": "truck-bls", "name": "VW CAMINHÕES BALSAS", "kind": "truck", "volumeLabel": "VW CAMINHÕES BALSAS", "parts": []}, {"id": "select-bel", "name": "GB SELECT BELÉM", "kind": "used", "volumeLabel": "GB SELECT BELÉM", "parts": [{"id": "volvo-bel", "label": "VOLVO BELÉM"}]}];
+const FILTERS = [{"id": "all", "label": "TODAS AS LOJAS", "storeIds": ["gwm-bv", "omoda-itz", "omoda-bv", "mit-mao", "mg-mao", "volvo-bel", "select-mao", "vw-auto", "volvo-mao", "select-itz", "mit-bv", "truck-itz", "select-bv", "truck-bls", "select-bel"]}, {"id": "select-regional", "label": "GB SELECT (MANAUS, BOA VISTA E BELÉM)", "storeIds": ["select-mao", "select-bv", "select-bel"]}, {"id": "select-itz", "label": "GB SELECT IMPERATRIZ", "storeIds": ["select-itz"]}, {"id": "mit-bv", "label": "MITSUBISHI BOA VISTA", "storeIds": ["mit-bv"]}, {"id": "mit-mao", "label": "MITSUBISHI MANAUS", "storeIds": ["mit-mao"]}, {"id": "gwm-bv", "label": "GWM BOA VISTA", "storeIds": ["gwm-bv"]}, {"id": "omoda-bv", "label": "OMODA BOA VISTA", "storeIds": ["omoda-bv"]}, {"id": "omoda-itz", "label": "OMODA IMPERATRIZ", "storeIds": ["omoda-itz"]}, {"id": "volvo-bel", "label": "VOLVO BELÉM", "storeIds": ["volvo-bel"]}, {"id": "volvo-mao", "label": "VOLVO MANAUS", "storeIds": ["volvo-mao"]}, {"id": "mg-mao", "label": "MG MANAUS", "storeIds": ["mg-mao"]}, {"id": "truck-bls", "label": "VW CAMINHÕES BALSAS", "storeIds": ["truck-bls"]}, {"id": "truck-itz", "label": "VW CAMINHÕES IMPERATRIZ", "storeIds": ["truck-itz"]}, {"id": "vw-auto", "label": "VW TOCAUTO AUTO", "storeIds": ["vw-auto"]}];
+'use strict';
+const DEFAULT_RATES=[20,30,70,33,50,20];
+const REGIONAL_SELECT_IDS=['select-mao','select-bv','select-bel'];
+const RATE_NAMES=['Lead → Agendamento','Agendamento → Comparecimento','Comparecimento → Test drive (mín.)','Test drive → Venda','Trade-in','Captação'];
+const RATE_SHORT=['Lead → Agend.','Agend. → Compar.','Compar. → Test drive (mín.)','Test drive → Venda','Trade-in','Captação'];
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>n==null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:0});
-const fmt1=n=>n==null?"—":n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
-const fmtP=n=>n==null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
-const parse=v=>{v=String(v??"").trim().replace(",",".");if(v==="")return null;const x=Number(v);return isFinite(x)&&x>=0?x:null};
-const up=x=>Math.ceil(Math.round(x*1e6)/1e6);
-const hojeMes=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
-const mesNome=m=>{const[y,mo]=m.split("-").map(Number);return MESES[mo-1]+"/"+y};
-const mesOk=m=>/^\d{4}-\d{2}$/.test(m||"");
-
-// snapshot do esqueleto antes de qualquer renderização (para gerar o HTML completo)
-const ROOT=$("root").innerHTML;
-let D;
-try{D=JSON.parse($("dados").textContent)}catch(e){D=null}
-if(!D||!D.meses)D={versao:1,salvo:null,comp:hojeMes(),sel:"TODAS",meses:{}};
-let sujo=false,restaurado=false;
-try{const r=JSON.parse(localStorage.getItem(KEY));
-  if(r&&r.dados&&r.dados.meses&&r.base===D.salvo){D=r.dados;sujo=!!r.sujo;restaurado=sujo}}catch(e){}
-if(!mesOk(D.comp))D.comp=hojeMes();
-if(!L[D.sel]&&D.sel!=="TODAS"&&D.sel!=="GBS")D.sel="TODAS";
-const abertos=new Set();
-
-function padraoPct(){const p={};PCT.forEach(([k,,v])=>p[k]=v);return p}
-function reg(id,m){
-  const M=D.meses[m]||(D.meses[m]={});
-  if(!M[id]){
-    const ant=Object.keys(D.meses).filter(k=>k<m&&D.meses[k][id]).sort().pop();
-    const pct=Object.assign(padraoPct(),ant?D.meses[ant][id].pct:{});
-    M[id]={vol:null,pct,folgas:[]};if(L[id].comp)M[id].comp={};
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const record=value=>value&&typeof value==='object'&&!Array.isArray(value);
+const has=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+const isMonth=value=>/^\d{4}-(0[1-9]|1[0-2])$/.test(String(value))&&Number(String(value).slice(0,4))>=1000;
+function parseJSON(value){try{return JSON.parse(value)}catch{return null}}
+function localRead(key){try{return parseJSON(localStorage.getItem(key))}catch{return null}}
+function blankStorePeriod(){return {goal:'',parts:{},daysOff:'',example:false,legacyGoal:''}}
+function normalizeStorePeriod(raw,store){
+  const source=record(raw)?raw:{};
+  const clean=blankStorePeriod();
+  clean.goal=String(source.goal??'').slice(0,20);
+  clean.daysOff=String(source.daysOff??'').slice(0,200);
+  clean.legacyGoal=String(source.legacyGoal??'').slice(0,20);
+  clean.example=source.example===true;
+  for(const part of store.parts)if(record(source.parts)&&has(source.parts,part.id))clean.parts[part.id]=String(source.parts[part.id]??'').slice(0,20);
+  return clean;
+}
+function normalizeState(raw){
+  const input=record(raw)?raw:{};
+  const result={schema:4,documentId:typeof input.documentId==='string'?input.documentId:'gb-metas-unificado',updatedAt:Number(input.updatedAt)||0,month:isMonth(input.month)?input.month:'2026-12',filter:FILTERS.some(f=>f.id===input.filter)?input.filter:'all',tab:input.tab==='consolidated'?'consolidated':'cards',settings:{},periods:{}};
+  for(const store of STORES){
+    const own=record(input.settings)&&record(input.settings[store.id])?input.settings[store.id]:{};
+    result.settings[store.id]={rates:DEFAULT_RATES.map((value,i)=>Array.isArray(own.rates)&&own.rates[i]!==undefined?own.rates[i]:value),truckRate:own.truckRate??''};
   }
-  const r=M[id];r.pct=Object.assign(padraoPct(),r.pct||{});r.folgas=r.folgas||[];if(L[id].comp)r.comp=r.comp||{};
-  return r;
-}
-function compInfo(id,m){const l=L[id],r=reg(id,m);const vals=l.comp.map(([op])=>r.comp[op]??null);
-  const n=vals.filter(v=>v!=null).length;return{n,t:vals.length,soma:n?vals.reduce((a,v)=>a+(v||0),0):null}}
-const volDe=(id,m)=>L[id].comp?compInfo(id,m).soma:reg(id,m).vol;
-
-function calc(id,m){
-  const l=L[id],p=reg(id,m).pct,v=volDe(id,m);
-  const r={vol:v,le:null,ag:null,co:null,td:null,ti:null,cap:null};
-  if(v==null)return r;
-  const div=(x,pc)=>x==null||!(pc>0)?null:up(x*100/pc);
-  const mul=(x,pc)=>x==null||pc==null?null:up(x*pc/100);
-  if(l.tipo==="caminhoes")r.co=div(v,p.cv);
-  else{r.td=div(v,p.tv);r.co=div(r.td,p.ct);r.ti=mul(v,p.ti);r.cap=mul(v,p.cap)}
-  r.ag=div(r.co,p.ac);r.le=div(r.ag,p.la);
-  return r;
-}
-function diasInfo(id,m){
-  const[y,mo]=m.split("-").map(Number),n=new Date(y,mo,0).getDate(),f=new Set(reg(id,m).folgas);
-  let du=0,sem=0,sab=0,desc=0;
-  for(let d=1;d<=n;d++){const w=new Date(y,mo-1,d).getDay(),peso=w===0?0:w===6?.5:1;
-    if(w>=1&&w<=5)sem++;if(w===6)sab++;if(f.has(d)){desc+=peso;continue}du+=peso}
-  return{du,sem,sab,desc,n};
-}
-const pesoDia=(m,d)=>{const[y,mo]=m.split("-").map(Number),w=new Date(y,mo-1,d).getDay();return w===0?0:w===6?.5:1};
-const diaTxt=(m,d)=>{const[y,mo]=m.split("-").map(Number);return String(d).padStart(2,"0")+"/"+String(mo).padStart(2,"0")+" "+SEM[new Date(y,mo-1,d).getDay()]};
-
-function exibidas(){return D.sel==="TODAS"?LOJAS.map(l=>l.id):D.sel==="GBS"?REG.slice():[D.sel]}
-function nomeVisao(){return D.sel==="TODAS"?"TODAS AS LOJAS":D.sel==="GBS"?"GB SELECT (MANAUS, BOA VISTA E BELÉM)":L[D.sel].nome}
-
-function totalGBS(m){
-  const T={vol:null,le:null,ag:null,co:null,td:null,ti:null,cap:null},inc={};let n=0;
-  REG.forEach(id=>{const c=calc(id,m);if(c.vol==null)return;n++;
-    for(const k in T){if(c[k]==null){inc[k]=1;continue}T[k]=(T[k]||0)+c[k]}});
-  return{T,n,inc,compParc:REG.filter(id=>{const i=compInfo(id,m);return i.n>0&&i.n<i.t})};
-}
-
-function mensagens(id,m){
-  const l=L[id],c=calc(id,m),p=reg(id,m).pct,out=[];
-  if(l.comp){const i=compInfo(id,m);
-    if(!i.n)out.push(["w","Composição de usados ainda não preenchida."]);
-    else if(i.n<i.t)out.push(["w",`Composição parcial: ${i.n} de ${i.t} operações preenchidas.`]);}
-  else if(c.vol==null)out.push(["i","Meta de vendas ainda não informada."]);
-  if(c.vol!=null){
-    if(l.tipo==="caminhoes"&&!(p.cv>0))out.push(["w","Preencha o percentual “Compar. → Venda caminhões” no topo para calcular o CRM de caminhões."]);
-    const falt=PCT.filter(([k])=>aplica(id,k)&&k!=="cv"&&(p[k]==null||(["la","ac","ct","tv"].includes(k)&&!(p[k]>0)))).map(x=>x[1]);
-    if(falt.length)out.push(["w","Percentual sem valor: "+falt.join(", ")+"."]);
+  if(record(input.periods))for(const [month,p] of Object.entries(input.periods)){
+    if(!isMonth(month)||!record(p))continue;
+    result.periods[month]={stores:{}};
+    for(const store of STORES)if(record(p.stores)&&has(p.stores,store.id))result.periods[month].stores[store.id]=normalizeStorePeriod(p.stores[store.id],store);
   }
-  return out;
+  return result;
 }
-const msgHTML=a=>a.map(([t,s])=>`<p class="${t==="i"?"inf":""}">${esc(s)}</p>`).join("");
-
-function indHTML(id,m){
-  const c=calc(id,m),di=diasInfo(id,m);
-  return indDe(id).map(([k,t])=>{const v=c[k],md=v!=null&&di.du>0?v/di.du:null;
-    return `<div class="k"><span>${t}</span><b>${fmt(v)}</b><small>${md==null?"&nbsp;":fmt1(md)+"/dia · sáb "+fmt1(md/2)}</small></div>`}).join("");
+const embedded=parseJSON($('embedded').textContent)||{};
+const storageKey='gb-metas-v4-'+(embedded.documentId||'gb-metas-unificado');
+const cached=localRead(storageKey);
+let state=normalizeState(record(cached)&&Number(cached.updatedAt)>Number(embedded.updatedAt||0)?cached:embedded);
+let dirty=false;
+function period(month=state.month){return state.periods[month]||(state.periods[month]={stores:{}})}
+function storePeriod(store,month=state.month){const p=period(month);return p.stores[store.id]||(p.stores[store.id]=blankStorePeriod())}
+function settings(store){return state.settings[store.id]}
+function visibleStores(){const selected=FILTERS.find(f=>f.id===state.filter)||FILTERS[0];return selected.id==='all'?STORES:[...selected.storeIds].map(id=>STORES.find(s=>s.id===id)).filter(Boolean)}
+function goalNumber(raw){if(raw===''||raw===null||raw===undefined)return null;const n=Number(raw);return Number.isFinite(n)&&Number.isInteger(n)&&n>=0&&n<=1000000?n:null}
+function rateNumber(raw,index=0){if(raw===''||raw===null||raw===undefined)return null;const n=Number(raw);return Number.isFinite(n)&&n>=(index<4?0.01:0)&&n<=100?n:null}
+function resolveVolume(store,data=storePeriod(store)){
+  if(store.kind!=='used')return {total:goalNumber(data.goal),incomplete:false,legacy:false,invalid:data.goal!==''&&goalNumber(data.goal)===null};
+  const values=store.parts.map(part=>data.parts[part.id]??'');
+  const any=values.some(value=>value!=='');
+  const missing=values.some(value=>value==='');
+  const invalid=values.some(value=>value!==''&&goalNumber(value)===null);
+  if(!any&&goalNumber(data.legacyGoal)!==null)return {total:goalNumber(data.legacyGoal),incomplete:false,legacy:true,invalid:false};
+  if(missing||invalid)return {total:null,incomplete:any&&!invalid,legacy:false,invalid};
+  return {total:values.reduce((sum,value)=>sum+goalNumber(value),0),incomplete:false,legacy:false,invalid:false};
 }
-function duSum(id,m){const di=diasInfo(id,m);return fmt1(di.du).replace(",0","")}
-
-function cardHTML(id,m){
-  const l=L[id],r=reg(id,m),di=diasInfo(id,m);
-  const comp=l.comp?`<div class="comp"><small>Composição da meta de usados (usados vinculados às operações)</small>${l.comp.map(([op,t])=>
-    `<label class="cr"><span>${esc(t)}</span><input type="number" min="0" step="1" inputmode="numeric" placeholder="—" data-c="${id}:${op}" value="${r.comp[op]??""}" aria-label="Usados ${esc(t)}"></label>`).join("")}</div>`:"";
-  const vol=l.comp?`<span class="n" data-o="vol:${id}">${fmt(volDe(id,m))}</span>`
-    :`<input class="vin" type="number" min="0" step="1" inputmode="numeric" placeholder="—" data-v="${id}" value="${r.vol??""}" aria-label="Meta de vendas em volume ${esc(l.nome)}">`;
-  const fol=r.folgas.slice().sort((a,b)=>a-b).map(d=>{const p=pesoDia(m,d);
-    return `<span>${diaTxt(m,d)} (${p?"−"+fmt1(p).replace(",0",""):"sem efeito"})<button type="button" data-rm="${id}:${d}" aria-label="Remover ${diaTxt(m,d)}">×</button></span>`}).join("");
-  const[y,mo]=m.split("-");const last=new Date(+y,+mo,0).getDate();
-  return `<article class="card ${l.tipo}" data-card="${id}">
-  <div class="ch"><div><h3>${esc(l.nome)}</h3><p>${mesNome(m)} · ${TIPO[l.tipo]}</p></div><span class="chip">${TIPO[l.tipo]}</span></div>
-  ${comp}
-  <div class="vol"><span>${esc(l.rot)}:</span>${vol}<span>VOL.</span></div>
-  <div class="ind" data-o="ind:${id}">${indHTML(id,m)}</div>
-  <div class="msg" data-o="msg:${id}">${msgHTML(mensagens(id,m))}</div>
-  <details class="du" data-du="${id}"${abertos.has(id)?" open":""}><summary>Dias úteis: <b>${duSum(id,m)}</b>${r.folgas.length?` <span style="color:var(--muted);font-weight:400">(${r.folgas.length} sem expediente)</span>`:""}</summary>
-    <p class="dux">${di.sem} dias de segunda a sexta + ${di.sab} sábados × 0,5${di.desc?` − ${fmt1(di.desc).replace(",0","")} sem expediente`:""} = <b>${duSum(id,m)}</b> dias úteis.</p>
-    <div class="fadd"><input type="date" min="${m}-01" max="${m}-${String(last).padStart(2,"0")}" data-fd="${id}" aria-label="Dia sem expediente">
-      <button type="button" class="sb" data-add="${id}">Adicionar</button>
-      ${exibidas().length>1?`<button type="button" class="sb" data-addall="${id}">Adicionar a todas as lojas exibidas</button>`:""}</div>
-    <div class="chips">${fol}</div>
-  </details>
-</article>`;
+function back(n,r){return n===null||r===null?null:Math.max(0,Math.ceil(n*100/r-1e-10))}
+function pct(n,r){return n===null||r===null?null:Math.max(0,Math.ceil(n*r/100-1e-10))}
+function calculate(store,data=storePeriod(store)){
+  const sales=resolveVolume(store,data).total;
+  const own=settings(store),r=own.rates.map((value,index)=>rateNumber(value,index));
+  const truck=store.kind==='truck';
+  const drive=truck?null:back(sales,r[3]);
+  const visits=truck?back(sales,rateNumber(own.truckRate)):back(drive,r[2]);
+  const appointments=back(visits,r[1]);
+  return {sales,leads:back(appointments,r[0]),appointments,visits,drive,trade:truck?null:pct(sales,r[4]),capture:truck?null:pct(sales,r[5])};
 }
-
-function totalHTML(m){
-  const{T,n,inc,compParc}=totalGBS(m);
-  const parc=n<3?`<span class="parc">Parcial: ${n} de 3 lojas consideradas</span>`:"";
-  const extra=[...(compParc.length?[`Composição parcial em ${compParc.map(id=>L[id].nome.replace("GB SELECT ","")).join(", ")}.`]:[]),
-    ...(Object.keys(inc).length&&n?["Algum percentual sem valor: os indicadores marcados como parciais não somam todas as lojas."]:[])];
-  return `<div class="ch"><div><h3>GB SELECT TOTAL</h3><p>${mesNome(m)} · Usados · soma de Manaus + Boa Vista + Belém (Imperatriz fora)</p></div><span class="chip">Resumo</span></div>
-  <div class="vol"><span>GB SELECT TOTAL:</span><span class="n">${fmt(T.vol)}</span><span>VOL.</span> ${parc}</div>
-  <div class="ind">${IND_AUTO.map(([k,t])=>`<div class="k"><span>${t}</span><b>${fmt(T[k])}</b><small>${inc[k]&&T[k]!=null?"parcial":"&nbsp;"}</small></div>`).join("")}</div>
-  ${extra.map(s=>`<p class="parc" style="font-weight:600">${esc(s)}</p>`).join("")}`;
+function businessDays(month,raw=''){
+  if(!isMonth(month))return {total:null,errors:['Competência inválida'],weekdays:0,saturdays:0,count:0,excluded:[]};
+  const [year,number]=month.split('-').map(Number);const count=new Date(Date.UTC(year,number,0)).getUTCDate();
+  const excluded=new Set(),errors=[];
+  for(const token of String(raw).trim().split(/[\s,;]+/).filter(Boolean)){
+    if(!/^\d{1,2}$/.test(token)||Number(token)<1||Number(token)>count)errors.push(token);else excluded.add(Number(token));
+  }
+  let weekdays=0,saturdays=0;
+  for(let day=1;day<=count;day++){
+    if(excluded.has(day))continue;
+    const weekday=new Date(Date.UTC(year,number-1,day)).getUTCDay();
+    if(weekday>0&&weekday<6)weekdays++;else if(weekday===6)saturdays++;
+  }
+  return {total:errors.length?null:weekdays+saturdays*0.5,weekdays,saturdays,count,excluded:[...excluded].sort((a,b)=>a-b),errors};
 }
-
-// ---------- faixa de percentuais ----------
-function pctEstado(){
-  const ids=exibidas(),m=D.comp,res=[];
-  PCT.forEach(([k,t])=>{const ap=ids.filter(id=>aplica(id,k));if(!ap.length)return;
-    const vals=[...new Set(ap.map(id=>reg(id,m).pct[k]??null))];
-    res.push({k,t,ap,uni:vals.length===1,val:vals.length===1?vals[0]:null,vals})});
-  return res;
+const integer=n=>n===null?'—':n.toLocaleString('pt-BR');
+const decimal=n=>n===null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const weighted=n=>n===null?'—':n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+function average(value,days){return value===null||days===null||days<=0?null:value/days}
+function monthLabel(month){const [y,m]=month.split('-').map(Number);const label=new Date(Date.UTC(y,m-1,1)).toLocaleDateString('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'});return label.charAt(0).toUpperCase()+label.slice(1)}
+function metricList(store){const items=[['leads','LEADS'],['appointments','AGENDAMENTOS'],['visits','COMPARECIMENTOS']];return store.kind==='truck'?items:[...items,['drive','TEST DRIVE'],['trade','TRADE-IN'],['capture','CAPTAÇÃO']]}
+function ruleStores(index,shown=visibleStores()){return shown.filter(store=>index<2||store.kind!=='truck')}
+function commonRule(index,truck=false){
+  const applicable=truck?visibleStores().filter(s=>s.kind==='truck'):ruleStores(index);
+  const values=applicable.map(store=>truck?settings(store).truckRate:settings(store).rates[index]);
+  const canonical=value=>value===''?'':Number.isFinite(Number(value))?String(Number(value)):String(value);
+  const unique=[...new Set(values.map(canonical))];
+  return {value:unique.length===1?unique[0]:'',mixed:unique.length>1};
 }
-function renderPct(){
-  $("pct").innerHTML=`<b>Referências ${D.sel==="TODAS"||D.sel==="GBS"?"(aplicam-se às lojas exibidas)":""}</b>`+pctEstado().map(s=>
-    `<label class="pi${s.uni?"":" dif"}${s.uni&&s.val==null?" vaz":""}"><span>${s.t}</span><input type="number" min="0" max="100" step="any" data-p="${s.k}" value="${s.uni&&s.val!=null?s.val:""}" placeholder="${s.uni?"—":"≠"}" aria-label="${esc(s.t)} em %">%</label>`).join("");
+function applyRule(index,value,truck=false){
+  const applicable=truck?visibleStores().filter(s=>s.kind==='truck'):ruleStores(index);
+  for(const store of applicable){if(truck)settings(store).truckRate=value;else settings(store).rates[index]=value}
 }
-function syncPct(){
-  pctEstado().forEach(s=>{const i=document.querySelector(`[data-p="${s.k}"]`);if(!i)return;const lab=i.parentElement;
-    lab.classList.toggle("dif",!s.uni);lab.classList.toggle("vaz",s.uni&&s.val==null);
-    if(document.activeElement!==i){i.value=s.uni&&s.val!=null?s.val:"";i.placeholder=s.uni?"—":"≠"}});
+function renderRules(){
+  const shown=visibleStores(),hasCars=shown.some(s=>s.kind!=='truck'),hasTrucks=shown.some(s=>s.kind==='truck');
+  const indices=hasCars?[0,1,2,3,4,5]:[0,1];
+  $('rules').innerHTML=indices.map(index=>{const common=commonRule(index);return `<label class="rule"><span>${RATE_SHORT[index]}</span><input type="number" min="${index<4?'0.01':'0'}" max="100" step="0.01" data-rate="${index}" data-mixed="${common.mixed}" aria-label="${esc(RATE_NAMES[index])} (%)" value="${esc(common.value)}" placeholder="${common.mixed?'Misto':'—'}" title="${common.mixed?'As lojas exibidas têm valores diferentes. Edite para aplicar o mesmo valor a elas.':'Aplica-se às lojas exibidas.'}"><span class="pct">%</span></label>`}).join('');
+  if(hasTrucks){const common=commonRule(0,true);$('rules').insertAdjacentHTML('beforeend',`<label class="rule"><span>Caminhões: Compar. → Venda</span><input type="number" min="0.01" max="100" step="0.01" data-truck-rate="true" data-mixed="${common.mixed}" aria-label="Comparecimento para venda de caminhões (%)" value="${esc(common.value)}" placeholder="${common.mixed?'Misto':'—'}" title="Aplica-se somente aos caminhões exibidos."><span class="pct">%</span></label>`)}
+  $('rules-help').textContent='Percentuais editáveis das lojas exibidas. Alterar um valor aplica a regra às unidades selecionadas.';
+  validateRules();
 }
-function renderAvisos(){
-  const m=D.comp,ids=exibidas(),a=[];
-  pctEstado().filter(s=>!s.uni).forEach(s=>{
-    const det=s.vals.map(v=>`${fmtP(v)}: ${s.ap.filter(id=>(reg(id,m).pct[s.k]??null)===v).map(id=>L[id].nome).join(", ")}`).join(" · ");
-    a.push(`Percentuais diferentes entre as lojas exibidas em <b>${esc(s.t)}</b> — ${esc(det)}. Digitar um valor no topo aplica a todas.`)});
-  const cam=ids.filter(id=>L[id].tipo==="caminhoes"&&!(reg(id,m).pct.cv>0));
-  if(cam.length)a.push(`Caminhões: preencha <b>Compar. → Venda caminhões</b> no topo para calcular o CRM (${esc(cam.map(id=>L[id].nome).join(", "))}). A meta de vendas continua editável.`);
-  $("avisos").innerHTML=a.map(s=>`<div class="av">${s}</div>`).join("");
+function invalidSettings(store){
+  const own=settings(store),indices=store.kind==='truck'?[0,1]:[0,1,2,3,4,5];
+  return indices.some(index=>own.rates[index]!==''&&rateNumber(own.rates[index],index)===null)||(store.kind==='truck'&&own.truckRate!==''&&rateNumber(own.truckRate)===null);
 }
-
-// ---------- visão ----------
+function validateRules(){
+  const invalid=visibleStores().filter(invalidSettings);
+  $('rules').querySelectorAll('input').forEach(input=>{const index=input.dataset.rate!==undefined?Number(input.dataset.rate):0;const bad=input.value!==''&&rateNumber(input.value,index)===null;input.setAttribute('aria-invalid',String(bad))});
+  $('rate-error').textContent=invalid.length?'Revise os percentuais de: '+invalid.map(s=>s.name).join(', ')+'.':'';
+  return invalid.length===0;
+}
+function cardHTML(store){
+  const data=storePeriod(store),used=store.kind==='used';
+  const kind=used?'Usados':store.kind==='truck'?'Caminhões':'Novos';
+  const volume=used?`<output class="volume-total" data-volume-total aria-label="Volume total de ${esc(store.name)}">—</output>`:`<input class="volume-input" type="number" min="0" max="1000000" step="1" placeholder="—" data-goal="${store.id}" value="${esc(data.goal)}" aria-label="Meta de vendas de ${esc(store.name)}">`;
+  const composition=used?`<div class="composition-section"><p class="composition-title">Composição da meta de usados</p><div class="composition" style="--parts:${store.parts.length}">${store.parts.map(part=>`<label class="part"><span class="part-name">${esc(part.label)}</span><input type="number" min="0" max="1000000" step="1" placeholder="—" data-part="${part.id}" data-store="${store.id}" value="${esc(data.parts[part.id]??'')}" aria-label="Meta de usados de ${esc(part.label)} em ${esc(store.name)}"></label>`).join('')}</div><p class="composition-status" data-composition-status role="status"></p></div>`:'';
+  return `<article class="sheet store-sheet" id="card-${store.id}" data-store-card="${store.id}">
+    <header class="sheet-head"><div><h2>${esc(store.name)}</h2><p>Metas mensais · ${esc(monthLabel(state.month))}</p></div><span class="kind">${kind}</span></header>
+    <section class="target" aria-label="Volume e metas de ${esc(store.name)}">
+      <div class="volume-line"><span class="volume-label">${esc(store.volumeLabel)}:</span>${volume}<span class="volume-unit">VOL.</span></div>
+      <p class="example" data-example hidden>Exemplo preenchido · valores editáveis</p>
+      <p class="input-error" data-goal-error role="status"></p>
+      ${composition}
+      <div class="metric-grid${store.kind==='truck'?' truck':''}" aria-label="Metas mensais de ${esc(store.name)}">${metricList(store).map(([key,label])=>`<div class="metric"><span class="metric-name">${label}</span><strong class="metric-value" data-metric="${key}">—</strong></div>`).join('')}</div>
+      <p class="metric-note">Volumes mensais arredondados para cima em cada etapa.</p>
+      <p class="truck-note" data-truck-note></p>
+    </section>
+    <details class="calendar"><summary>Calendário: <span data-days-total>—</span> dias úteis <span class="subtle">Seg. a sex. = 1 · Sábado = 0,5 · Domingo = 0 · Editar</span></summary><div class="calendar-body"><div><label>Dias do mês sem expediente<input type="text" maxlength="200" placeholder="Ex.: 8, 25" data-days-off="${store.id}" value="${esc(data.daysOff)}" aria-label="Dias sem expediente de ${esc(store.name)}"></label><p>Informe os feriados e outras folgas desta loja, separados por vírgula.</p><p class="input-error" data-calendar-error role="status"></p><p data-calendar-description></p></div><div><div class="calendar-count" data-day-formula></div><p>Médias proporcionais à meta mensal. Dois sábados equivalem a 1 dia útil.</p><table class="daily-table"><thead><tr><th>Indicador</th><th>Por dia útil</th><th>Por sábado</th></tr></thead><tbody data-daily-body></tbody></table></div></div></details>
+  </article>`;
+}
+function refreshStore(store){
+  const card=$('card-'+store.id);if(!card)return;
+  const field=selector=>card.querySelector(selector);
+  const data=storePeriod(store),volume=resolveVolume(store),values=calculate(store),calendar=businessDays(state.month,data.daysOff);
+  field('[data-example]').hidden=!data.example;
+  field('[data-goal-error]').textContent=store.kind!=='used'&&volume.invalid?'Informe um volume inteiro de 0 a 1.000.000.':'';
+  if(store.kind==='used'){
+    field('[data-volume-total]').textContent=integer(volume.total);
+    card.querySelectorAll('[data-part]').forEach(input=>input.setAttribute('aria-invalid',String(input.value!==''&&goalNumber(input.value)===null)));
+    const note=field('[data-composition-status]');note.classList.toggle('warning',volume.invalid||volume.incomplete||volume.legacy);
+    note.textContent=volume.invalid?'Use apenas volumes inteiros de 0 a 1.000.000.':volume.incomplete?'Preencha todas as operações para calcular o total. Informe 0 quando não houver meta.':volume.legacy?'Meta anterior preservada. Detalhe as operações para calcular o total pela composição.':volume.total===null?'Preencha o volume de usados de cada operação.':store.parts.map(part=>integer(goalNumber(data.parts[part.id]))).join(' + ')+' = '+integer(volume.total)+' veículos';
+  }else field('[data-goal]').setAttribute('aria-invalid',String(volume.invalid));
+  for(const [key] of metricList(store))field('[data-metric="'+key+'"]').textContent=integer(values[key]);
+  field('[data-truck-note]').textContent=store.kind==='truck'?(rateNumber(settings(store).truckRate)===null?'Informe a conversão de comparecimento em venda no topo para calcular o CRM.':'Caminhões: sem test drive, trade-in e captação.'):'';
+  field('[data-days-total]').textContent=weighted(calendar.total);
+  field('[data-day-formula]').textContent=calendar.errors.length?'Revise o calendário.':calendar.weekdays+' dias normais + '+calendar.saturdays+' sábados × 0,5 = '+weighted(calendar.total)+' dias úteis';
+  field('[data-calendar-error]').textContent=calendar.errors.length?'Revise: '+calendar.errors.join(', ')+'. Use dias de 1 a '+calendar.count+'.':'';
+  field('[data-days-off]').setAttribute('aria-invalid',String(calendar.errors.length>0));
+  field('[data-calendar-description]').textContent=calendar.excluded.length?'Dias sem expediente: '+calendar.excluded.join(', ')+'.':'Sem feriados ou folgas informados.';
+  const daily=[['sales','Vendas'],...metricList(store).map(([key,label])=>[key,label.charAt(0)+label.slice(1).toLowerCase()])];
+  field('[data-daily-body]').innerHTML=daily.map(([key,label])=>{const value=average(values[key],calendar.total);return `<tr><td>${label}</td><td>${decimal(value)}</td><td>${decimal(value===null?null:value*0.5)}</td></tr>`}).join('');
+}
+function regionalSelectTotals(){
+  const rows=REGIONAL_SELECT_IDS.map(id=>STORES.find(store=>store.id===id)).map(store=>calculate(store));
+  const values={},coverage={};
+  for(const key of ['sales','leads','appointments','visits','drive','trade','capture']){
+    const known=rows.map(row=>row[key]).filter(value=>value!==null&&Number.isFinite(value));
+    values[key]=known.length?known.reduce((sum,value)=>sum+value,0):null;
+    coverage[key]=known.length;
+  }
+  return {values,coverage};
+}
+function regionalSelectSummaryHTML(){
+  const metrics=metricList({kind:'used'});
+  return `<article class="sheet store-sheet regional-summary" id="gb-select-total" aria-label="Total GB Select Manaus, Boa Vista e Belém">
+    <header class="sheet-head"><div><h2>GB SELECT TOTAL</h2><p>Manaus, Boa Vista e Belém · ${esc(monthLabel(state.month))}</p></div><span class="kind">Total das 3 lojas</span></header>
+    <section class="target" aria-label="Metas totais das três lojas GB Select">
+      <div class="volume-line"><span class="volume-label">VOLUME TOTAL:</span><output class="volume-total" data-regional-value="sales" aria-label="Volume total das três lojas GB Select">—</output><span class="volume-unit">VOL.</span><span class="regional-coverage" data-regional-coverage="sales" hidden></span></div>
+      <div class="metric-grid">${metrics.map(([key,label])=>`<div class="metric"><span class="metric-name">${label}</span><strong class="metric-value" data-regional-value="${key}">—</strong><span class="regional-coverage" data-regional-coverage="${key}" hidden></span></div>`).join('')}</div>
+      <p class="metric-note" data-regional-status></p>
+    </section>
+  </article>`;
+}
+function refreshRegionalSelectSummary(){
+  const card=$('gb-select-total');if(!card)return;
+  const total=regionalSelectTotals(),keys=Object.keys(total.values);
+  const hasAny=keys.some(key=>total.coverage[key]>0);
+  const partial=keys.some(key=>total.coverage[key]<REGIONAL_SELECT_IDS.length);
+  for(const key of keys){
+    card.querySelector('[data-regional-value="'+key+'"]').textContent=integer(total.values[key]);
+    const label=card.querySelector('[data-regional-coverage="'+key+'"]');
+    label.hidden=!hasAny||total.coverage[key]===REGIONAL_SELECT_IDS.length;
+    label.textContent='Parcial · '+total.coverage[key]+'/'+REGIONAL_SELECT_IDS.length+' lojas';
+  }
+  card.querySelector('[data-regional-status]').textContent=!hasAny?'Preencha as metas das três lojas para formar o total.':partial?'Total parcial: alguns valores ainda não foram preenchidos.':'Soma automática das metas de Manaus, Boa Vista e Belém.';
+}
+function refreshShown(){visibleStores().forEach(refreshStore);refreshRegionalSelectSummary();if(state.tab==='consolidated')renderConsolidated();validateRules()}
+// ---------- aba Consolidado ----------
+const CONSOL_KEYS=['sales','leads','appointments','visits','drive','trade','capture'];
+const CONSOL_GROUPS=[['new','NOVOS'],['used','USADOS · GB SELECT'],['truck','CAMINHÕES']];
+const appliesTo=(store,key)=>store.kind!=='truck'||!['drive','trade','capture'].includes(key);
+function sumStores(stores){
+  const values={},coverage={},expected={};
+  for(const key of CONSOL_KEYS){
+    const applicable=stores.filter(store=>appliesTo(store,key));expected[key]=applicable.length;
+    const known=applicable.map(store=>calculate(store)[key]).filter(value=>value!==null&&Number.isFinite(value));
+    coverage[key]=known.length;values[key]=known.length?known.reduce((sum,value)=>sum+value,0):null;
+  }
+  return {values,coverage,expected};
+}
+function consolidatedRows(){
+  const shown=visibleStores(),rows=[],groups=[];
+  const regional=REGIONAL_SELECT_IDS.every(id=>shown.some(store=>store.id===id));
+  for(const [kind,label] of CONSOL_GROUPS){
+    const stores=shown.filter(store=>store.kind===kind);if(!stores.length)continue;
+    groups.push(stores);rows.push({type:'group',label});
+    for(const store of stores){
+      if(regional&&store.id==='select-mao')rows.push({type:'regional',label:'GB SELECT TOTAL',note:'Manaus + Boa Vista + Belém (Imperatriz fora)',...sumStores(REGIONAL_SELECT_IDS.map(id=>STORES.find(s=>s.id===id)))});
+      rows.push({type:'store',store});
+    }
+    if(stores.length>1)rows.push({type:'subtotal',label:'Subtotal '+label.toLowerCase().replace('gb select','GB Select'),note:stores.length+' lojas',...sumStores(stores)});
+  }
+  if(groups.length>1)rows.push({type:'grand',label:'TOTAL GERAL',note:shown.length+' lojas · novos + usados + caminhões',...sumStores(groups.flat())});
+  return rows;
+}
+function consolidatedTableHTML(print){
+  const cell=(value,coverage,expected)=>expected===0?'<span class="na">n/a</span>':integer(value)+(value!==null&&coverage<expected?`<small>parcial ${coverage}/${expected}</small>`:'');
+  const head=['Loja','Dias úteis','Vendas (vol.)','Vendas / dia útil','Leads','Agend.','Compar.','Test drive','Trade-in','Captação'];
+  const body=consolidatedRows().map(row=>{
+    if(row.type==='group')return `<tr class="group"><td colspan="10">${esc(row.label)}</td></tr>`;
+    if(row.type!=='store')return `<tr class="${row.type}"><td>${esc(row.label)}<span class="detail">${esc(row.note)}</span></td><td></td><td>${cell(row.values.sales,row.coverage.sales,row.expected.sales)}</td><td></td>${CONSOL_KEYS.slice(1).map(key=>`<td>${cell(row.values[key],row.coverage[key],row.expected[key])}</td>`).join('')}</tr>`;
+    const store=row.store,values=calculate(store),days=businessDays(state.month,storePeriod(store).daysOff),notes=printStoreNotes(store);
+    const details=[...(store.parts.length?[printComposition(store)]:[]),...(days.excluded.length?['Sem expediente: '+days.excluded.join(', ')]:[]),...(notes?[esc(notes)]:[])];
+    const name=print?`<b>${esc(store.name)}</b>`:`<button type="button" class="store-link" data-goto="${store.id}" title="Abrir as metas desta loja">${esc(store.name)}</button>`;
+    return `<tr><td>${name}${details.map(detail=>`<span class="detail">${detail}</span>`).join('')}</td><td class="muted">${weighted(days.total)}</td><td>${integer(values.sales)}</td><td class="muted">${decimal(average(values.sales,days.total))}</td>${CONSOL_KEYS.slice(1).map(key=>`<td>${appliesTo(store,key)?integer(values[key]):'<span class="na">n/a</span>'}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<table class="${print?'print-consol':'consol'}"><thead><tr>${head.map(label=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function renderConsolidated(){
+  const filter=FILTERS.find(item=>item.id===state.filter)||FILTERS[0];
+  $('consolidated').innerHTML=`<section class="consol-wrap" aria-label="Consolidado por loja"><header class="consol-head"><div><h2>Consolidado por loja</h2><p>${esc(filter.label)} · ${esc(monthLabel(state.month))} · ${visibleStores().length} ${visibleStores().length===1?'loja':'lojas'}</p></div></header>
+    <div class="consol-scroll">${consolidatedTableHTML(false)}</div>
+    <p class="consol-note">Valores calculados a partir das metas de cada loja, com os arredondamentos e percentuais de cada unidade. Os usados das lojas GB Select são independentes das metas de novos. “parcial x/y” = soma apenas das lojas já preenchidas. n/a = indicador não usado em caminhões. Clique no nome de uma loja para editar as metas dela.</p></section>`;
+}
 function renderView(){
-  const m=D.comp,ids=exibidas();
-  let h=`<div class="vtit"><h2>${esc(nomeVisao())}</h2><span>${mesNome(m)}</span></div>`;
-  if(D.sel==="GBS")h+=`<section class="total" id="tot">${totalHTML(m)}</section>`;
-  h+=`<div class="grid${ids.length===1?" um":""}">${ids.map(id=>cardHTML(id,m)).join("")}</div>`;
-  $("view").innerHTML=h;
+  const shown=visibleStores();
+  $('store-filter').value=state.filter;$('month').value=state.month;
+  $('view-caption').textContent=(shown.length===1?'1 loja':shown.length+' lojas')+' · '+monthLabel(state.month);
+  const includeRegionalSummary=REGIONAL_SELECT_IDS.every(id=>shown.some(store=>store.id===id));
+  const consolidated=state.tab==='consolidated';
+  for(const tab of document.querySelectorAll('[data-tab]'))tab.setAttribute('aria-selected',String(tab.dataset.tab===state.tab));
+  $('store-cards').hidden=consolidated;$('consolidated').hidden=!consolidated;
+  $('store-cards').innerHTML=consolidated?'':shown.map(store=>(includeRegionalSummary&&store.id==='select-mao'?regionalSelectSummaryHTML():'')+cardHTML(store)).join('');
+  renderRules();refreshShown();
 }
-function refresh(){
-  const m=D.comp;
-  document.querySelectorAll("[data-o]").forEach(el=>{const[t,id]=el.dataset.o.split(":");
-    el.innerHTML=t==="vol"?fmt(volDe(id,m)):t==="ind"?indHTML(id,m):msgHTML(mensagens(id,m))});
-  if($("tot"))$("tot").innerHTML=totalHTML(m);
-  syncPct();renderAvisos();
+function printValueHTML(value,coverage){
+  const text=integer(value);
+  const partial=coverage!==undefined&&coverage<REGIONAL_SELECT_IDS.length;
+  return `<span${text.length>8?' class="print-value-long"':''}>${esc(text)}</span>${partial?`<small class="print-coverage">Parcial ${coverage}/3 lojas</small>`:''}`;
 }
-function renderStatus(){
-  const s=$("status");s.classList.toggle("dirty",sujo);
-  s.textContent=sujo?"Alterações não salvas":D.salvo?"Salvo em "+new Date(D.salvo).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não salvo";
+function printComposition(store){
+  const data=storePeriod(store);
+  return store.parts.map(part=>`${esc(part.label)}: <strong>${integer(goalNumber(data.parts[part.id]))}</strong>`).join(' · ');
 }
-function render(){
-  $("fLoja").value=D.sel;if(document.activeElement!==$("fMes"))$("fMes").value=D.comp;
-  renderPct();renderView();renderAvisos();renderStatus();
+function printStoreNotes(store){
+  const data=storePeriod(store),volume=resolveVolume(store),notes=[];
+  if(data.example)notes.push('Exemplo preenchido');
+  if(volume.invalid)notes.push('Revise o volume informado');
+  if(volume.incomplete)notes.push('Composição da meta incompleta');
+  if(volume.legacy)notes.push('Meta anterior preservada; composição não detalhada');
+  if(invalidSettings(store))notes.push('Revise os percentuais');
+  if(store.kind==='truck'&&rateNumber(settings(store).truckRate)===null)notes.push('Conversão de comparecimento em venda não preenchida');
+  return notes.join(' · ');
+}
+function printOwnRules(store){
+  const own=settings(store),rate=(raw,index=0)=>{const value=rateNumber(raw,index);return value===null?'—':Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2})};
+  const funnel=store.kind==='truck'?[rate(own.rates[0]),rate(own.rates[1]),rate(own.truckRate)]:own.rates.slice(0,4).map((value,index)=>rate(value,index));
+  return 'CRM (%): '+funnel.join(' / ')+(store.kind==='truck'?'':' · Trade-in: '+rate(own.rates[4],4)+'% · Captação: '+rate(own.rates[5],5)+'%');
+}
+function printRulesHTML(){
+  const cars=visibleStores().some(store=>store.kind!=='truck');
+  const rules=(cars?[0,1,2,3,4,5]:[0,1]).map(index=>{
+    const common=commonRule(index),value=rateNumber(common.value,index);
+    return `<span class="print-rule">${esc(RATE_SHORT[index])}: <strong>${common.mixed?'por loja':value===null?'—':esc(Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2}))+'%'}</strong></span>`;
+  });
+  if(visibleStores().some(store=>store.kind==='truck')){
+    const common=commonRule(0,true),value=rateNumber(common.value);
+    rules.push(`<span class="print-rule">Caminhões: Compar. → Venda: <strong>${common.mixed?'por loja':value===null?'—':esc(Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2}))+'%'}</strong></span>`);
+  }
+  return `<div class="print-rules">${rules.join('')}</div>`;
+}
+function printRows(){
+  const shown=visibleStores(),rows=[],includeTotal=REGIONAL_SELECT_IDS.every(id=>shown.some(store=>store.id===id));
+  for(const store of shown){
+    if(includeTotal&&store.id==='select-mao')rows.push({name:'GB SELECT TOTAL',total:true,...regionalSelectTotals()});
+    rows.push({name:store.name,store,values:calculate(store),total:false});
+  }
+  return rows;
+}
+function printCardHTML(row,mixed){
+  const store=row.store,metrics=metricList(store||{kind:'used'}),data=store?storePeriod(store):null;
+  const calendar=store?businessDays(state.month,data.daysOff):null;
+  const coverage=row.coverage||{};
+  const hasAny=row.total&&Object.values(coverage).some(value=>value>0);
+  const value=key=>printValueHTML(row.values[key],hasAny?coverage[key]:undefined);
+  const notes=row.total?(hasAny&&Object.values(coverage).some(value=>value<3)?'Total parcial: há metas ainda não preenchidas.':'Soma de Manaus, Boa Vista e Belém.'):printStoreNotes(store);
+  return `<article class="print-card${row.total?' print-total':''}">
+    <header class="print-card-heading"><h2>${esc(row.name)}</h2></header>
+    <div class="print-card-body">
+      <p class="print-volume">${row.total?'Volume total':'Meta de vendas'}: <strong>${printValueHTML(row.values.sales)}</strong> vol.${hasAny&&coverage.sales<3?`<small class="print-coverage">Parcial ${coverage.sales}/3 lojas</small>`:''}</p>
+      ${store&&store.parts.length?`<p class="print-composition">${printComposition(store)}</p>`:''}
+      <table class="print-metrics"><thead><tr>${metrics.map(([,label])=>`<th>${esc(label)}</th>`).join('')}</tr></thead><tbody><tr>${metrics.map(([key])=>`<td>${value(key)}</td>`).join('')}</tr></tbody></table>
+      ${calendar?`<p class="print-meta">${store.kind==='used'?'Usados':store.kind==='truck'?'Caminhões':'Novos'} · ${calendar.total===null?'Revise o calendário':weighted(calendar.total)+' dias úteis'}${calendar.excluded.length?' · Dias sem expediente: '+calendar.excluded.join(', '):''}</p>`:''}
+      ${mixed&&store?`<p class="print-meta">${esc(printOwnRules(store))}</p>`:''}
+      ${notes?`<p class="print-meta">${esc(notes)}</p>`:''}
+    </div>
+  </article>`;
+}
+function printOverviewHTML(rows,mixed){
+  const keys=['sales','leads','appointments','visits','drive','trade','capture'];
+  return `<table class="print-overview"><colgroup>${Array.from({length:8},()=>'<col>').join('')}</colgroup><thead><tr><th>LOJA</th><th>VENDAS<br>VOL.</th><th>LEADS</th><th>AGEND.</th><th>COMPAR.</th><th>TEST<br>DRIVE</th><th>TRADE-IN</th><th>CAPTAÇÃO</th></tr></thead><tbody>${rows.map(row=>{
+    const store=row.store,coverage=row.coverage||{},hasAny=row.total&&Object.values(coverage).some(value=>value>0);
+    const details=[];
+    if(row.total)details.push('Manaus + Boa Vista + Belém');
+    if(store){
+      if(store.parts.length)details.push(printComposition(store));
+      const days=businessDays(state.month,storePeriod(store).daysOff);
+      details.push(days.total===null?'Revise o calendário':weighted(days.total)+' dias úteis');
+      if(mixed)details.push(esc(printOwnRules(store)));
+      const notes=printStoreNotes(store);if(notes)details.push(esc(notes));
+    }
+    return `<tr${row.total?' class="print-total"':''}><td><span class="print-store-name">${esc(row.name)}</span>${details.map(detail=>`<span class="print-store-detail">${detail}</span>`).join('')}</td>${keys.map(key=>`<td>${printValueHTML(row.values[key],hasAny?coverage[key]:undefined)}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table>`;
+}
+function printSheetHTML(){
+  const shown=visibleStores(),rows=printRows(),filter=FILTERS.find(item=>item.id===state.filter)||FILTERS[0];
+  const mixed=[0,1,2,3,4,5].some(index=>commonRule(index).mixed)||commonRule(0,true).mixed;
+  const trucks=shown.some(store=>store.kind==='truck');
+  return `<div class="print-brand">GRUPO BASTAZINI · COMERCIAL</div>
+    <table class="print-header"><tr><td><h1>${state.tab==='consolidated'?'Metas mensais · Consolidado':'Metas mensais'}</h1><p class="print-caption">${esc(filter.label)}</p></td><td>${esc(monthLabel(state.month))}</td></tr></table>
+    ${printRulesHTML()}
+    ${state.tab==='consolidated'?consolidatedTableHTML(true):shown.length>3?printOverviewHTML(rows,mixed):rows.map(row=>printCardHTML(row,mixed)).join('')}
+    <footer class="print-footer"><p>Volumes mensais arredondados para cima em cada etapa. Dias úteis: seg. a sex. = 1 · sábado = 0,5 · domingo = 0.</p><p>— = meta não preenchida ou indicador sem cálculo.${trucks?' Caminhões: sem test drive, trade-in e captação.':''}${mixed?' CRM (%): percentuais na ordem das etapas do funil acima.':''}</p></footer>`;
+}
+function preparePrint(){
+  const sheet=$('print-sheet');
+  sheet.className=visibleStores().length===1&&state.tab!=='consolidated'?'print-single':'';
+  sheet.innerHTML=printSheetHTML();
+  sheet.style.setProperty('--print-scale','1');
+  Object.assign(sheet.style,{display:'block',position:'absolute',left:'-10000px',top:'0',zoom:'1'});
+  const height=sheet.getBoundingClientRect().height;
+  const availableHeight=273*96/25.4;
+  sheet.style.setProperty('--print-scale',String(height>0?Math.min(1,availableHeight/height):1));
+  for(const property of ['display','position','left','top','zoom'])sheet.style.removeProperty(property);
 }
 
-// ---------- rascunho / salvar / baixar ----------
-function guardar(marcar){if(marcar)sujo=true;try{localStorage.setItem(KEY,JSON.stringify({base:D.salvo,sujo,dados:D}))}catch(e){}renderStatus()}
-let tm;function toast(s,ms=4200){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),ms)}
-function gerarHTML(dados){
-  const json=JSON.stringify(dados).replace(/</g,"\\u003c");
-  return "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Metas Comerciais GB</title>\n"+
-   "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap\">\n"+
-   "<style id=\"css\">"+$("css").textContent+"</style>\n</head>\n<body>\n<div id=\"root\">"+ROOT+"</div>\n"+
-   "<div id=\"print\" aria-hidden=\"true\"></div>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n"+
-   "<script id=\"dados\" type=\"application/json\">"+json+"<\/script>\n<script id=\"app\">"+$("app").textContent+"<\/script>\n</body>\n</html>\n";
+function markDirty(){dirty=true;$('status').textContent='Alterações feitas. Salve ou baixe o HTML completo.'}
+let ARTIFACT=null,DOWNLOADS=null;
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('artifact').then(a=>{ARTIFACT=a}).catch(()=>{});window.claude.use('downloads').then(d=>{DOWNLOADS=d}).catch(()=>{})}
+async function save(){
+  state.updatedAt=Date.now();
+  let local=true;try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{local=false}
+  if(ARTIFACT){
+    const issues=exportIssues();
+    if(issues.length){$('status').textContent='Revise antes de salvar: '+issues.join(', ')+'.';return}
+    try{dirty=false;await ARTIFACT.publish(buildHTML(JSON.parse(JSON.stringify(state))));$('status').textContent='Metas de todas as lojas salvas no link.';return}
+    catch(error){dirty=true;const code=error&&error.code;$('status').textContent=(code==='not_writer'||code==='not_granted'?'Sem permissão para salvar neste link. ':'Não foi possível salvar no link agora. ')+(local?'As metas ficaram salvas neste navegador; use Baixar HTML completo para encaminhar.':'Use Baixar HTML completo para guardar.');return}
+  }
+  if(local){dirty=false;$('status').textContent='Metas de todas as lojas salvas neste navegador.'}else $('status').textContent='Use Baixar HTML completo para guardar suas alterações.';
 }
-let ART=null,DL=null;
-if(window.claude&&typeof window.claude.use==="function"){
-  window.claude.use("artifact").then(a=>{ART=a}).catch(()=>{});
-  window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{});
+function exportPayload(){
+  const payload=JSON.parse(JSON.stringify(state));
+  payload.documentId='export-gb-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
+  payload.updatedAt=Date.now();
+  return payload;
 }
-async function salvar(){
-  const ant=D.salvo;D.salvo=new Date().toISOString();
-  if(ART){
-    const html=gerarHTML(D);sujo=false;guardar(false);
-    try{await ART.publish(html);toast("Salvo no link. Todos que abrirem o painel verão estas metas.")}
-    catch(e){D.salvo=ant;sujo=true;guardar(false);
-      const c=e&&e.code;
-      toast(c==="not_writer"||c==="not_granted"?"Você não tem permissão para salvar neste link. Use “Baixar HTML completo” para guardar e enviar.":
-        c==="conflict"?"O painel foi salvo por outra pessoa ao mesmo tempo; recarregue e confira os dados.":"Não foi possível salvar no link agora. Os dados continuam neste navegador.",7000)}
-  }else{sujo=false;guardar(false);toast("Salvo neste navegador. Para encaminhar aos gerentes, use “Baixar HTML completo”.",6000)}
-  renderStatus();
+function exportIssues(){
+  const issues=[];
+  for(const store of STORES)if(invalidSettings(store))issues.push(store.name+' (percentuais)');
+  for(const [month,p] of Object.entries(state.periods))for(const store of STORES){
+    const data=p.stores[store.id];if(!data)continue;
+    if(resolveVolume(store,data).invalid||businessDays(month,data.daysOff).errors.length)issues.push(store.name+' ('+month+')');
+  }
+  return issues;
 }
-async function baixar(){
-  const html=gerarHTML(Object.assign({},D,{salvo:new Date().toISOString()})),nome="Metas_Comerciais_GB.html";
-  if(DL){try{await DL.save({filename:nome,data:html});toast("Arquivo gerado com todas as lojas e meses.")}
-    catch(e){if(!(e&&e.code==="declined"))toast("Não foi possível baixar aqui. Abra o painel no navegador do computador e tente de novo.",6000)}return}
-  try{const a=document.createElement("a"),u=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
-    a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-    toast("Arquivo gerado com todas as lojas e meses.")}catch(e){toast("O download foi bloqueado neste ambiente.")}
+function exportHTML(){
+  const issues=exportIssues();
+  if(issues.length){$('status').textContent='Revise antes de baixar: '+issues.join(', ')+'.';return}
+  const html=buildHTML(exportPayload()),done='HTML completo preparado: 15 lojas e todos os meses registrados, incluindo as lojas fora do filtro.';
+  if(DOWNLOADS){DOWNLOADS.save({filename:'Metas_Comerciais_GB.html',data:html}).then(()=>{$('status').textContent=done}).catch(error=>{if(!(error&&error.code==='declined'))$('status').textContent='Não foi possível baixar aqui. Abra o painel no navegador do computador e tente de novo.'});return}
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='Metas_Comerciais_GB.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $('status').textContent=done;
 }
+function buildHTML(payload){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('script:not(#embedded):not(#app)').forEach(node=>node.remove());
+  clone.querySelector('#embedded').textContent=JSON.stringify(payload).replace(/</g,'\\u003c');
+  clone.querySelector('#store-cards').innerHTML='';clone.querySelector('#consolidated').innerHTML='';clone.querySelector('#rules').innerHTML='';clone.querySelector('#status').textContent='';
+  const printed=clone.querySelector('#print-sheet');printed.innerHTML='';printed.removeAttribute('style');printed.className='';
+  return '<!DOCTYPE html>\n'+clone.outerHTML;
+}
+$('store-filter').innerHTML=FILTERS.map(filter=>`<option value="${filter.id}">${esc(filter.label)}</option>`).join('');
+$('store-filter').addEventListener('change',()=>{state.filter=$('store-filter').value;renderView()});
+$('month').addEventListener('change',()=>{if(!isMonth($('month').value)){$('month').value=state.month;return}state.month=$('month').value;period();markDirty();renderView()});
+$('store-cards').addEventListener('input',event=>{
+  const input=event.target;
+  let store;
+  if(input.dataset.goal){store=STORES.find(s=>s.id===input.dataset.goal);storePeriod(store).goal=input.value;storePeriod(store).example=false}
+  else if(input.dataset.part){store=STORES.find(s=>s.id===input.dataset.store);storePeriod(store).parts[input.dataset.part]=input.value;storePeriod(store).legacyGoal='';storePeriod(store).example=false}
+  else if(input.dataset.daysOff){store=STORES.find(s=>s.id===input.dataset.daysOff);storePeriod(store).daysOff=input.value}
+  else return;
+  markDirty();refreshStore(store);refreshRegionalSelectSummary();
+});
+$('rules').addEventListener('input',event=>{
+  const input=event.target;
+  if(input.dataset.rate!==undefined)applyRule(Number(input.dataset.rate),input.value);
+  else if(input.dataset.truckRate)applyRule(0,input.value,true);
+  else return;
+  input.dataset.mixed='false';input.placeholder='—';input.title='Aplica-se às lojas exibidas.';
+  markDirty();refreshShown();
+});
+document.querySelector('.tabs').addEventListener('click',event=>{const tab=event.target.closest('[data-tab]');if(!tab||tab.dataset.tab===state.tab)return;state.tab=tab.dataset.tab;renderView()});
+document.querySelector('.tabs').addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;state.tab=state.tab==='cards'?'consolidated':'cards';renderView();$('tab-'+state.tab).focus()});
+$('consolidated').addEventListener('click',event=>{
+  const link=event.target.closest('[data-goto]');if(!link)return;const id=link.dataset.goto;
+  state.filter=FILTERS.some(f=>f.id===id)?id:REGIONAL_SELECT_IDS.includes(id)?'select-regional':'all';state.tab='cards';renderView();
+  const card=$('card-'+id);if(card){card.scrollIntoView({behavior:'smooth',block:'start'});const field=card.querySelector('input');if(field)field.focus({preventScroll:true})}
+});
+$('save').addEventListener('click',save);$('export').addEventListener('click',exportHTML);$('print').addEventListener('click',()=>{preparePrint();window.print()});
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}});
+period();renderView();
 
-// ---------- impressão ----------
-function pctLinha(ids,m){
-  return PCT.map(([k,t])=>{const ap=ids.filter(id=>aplica(id,k));if(!ap.length)return"";
-    const vals=[...new Set(ap.map(id=>reg(id,m).pct[k]??null))];
-    return `${esc(t)} <b>${vals.length===1?fmtP(vals[0]):"varia ("+vals.map(fmtP).join(" / ")+")"}</b>`}).filter(Boolean).join(" · ");
-}
-function prCard(id,m,big){
-  const l=L[id],c=calc(id,m),di=diasInfo(id,m),r=reg(id,m);
-  const comp=l.comp?`<div class="cp">${l.comp.map(([op,t])=>`${esc(t)}: <b>${fmt(r.comp[op]??null)}</b>`).join(" · ")}</div>`:"";
-  const rows=indDe(id).map(([k,t])=>{const v=c[k],md=v!=null&&di.du>0?v/di.du:null;
-    return `<tr><td>${t}</td><td><b>${fmt(v)}</b></td><td>${fmt1(md)}</td><td>${md==null?"—":fmt1(md/2)}</td></tr>`}).join("");
-  const ms=mensagens(id,m).filter(x=>x[0]==="w").map(x=>`<div class="nt">${esc(x[1])}</div>`).join("");
-  return `<div class="pc${big?" big":""}"><h3>${esc(l.nome)}</h3><div class="sub">${mesNome(m)} · ${TIPO[l.tipo]} · ${duSum(id,m)} dias úteis${r.folgas.length?" ("+r.folgas.length+" sem expediente)":""}</div>
-   ${comp}<div class="pv">${esc(l.rot)}: <span class="n">${fmt(c.vol)}</span> VOL.</div>
-   <table><thead><tr><th>Indicador</th><th>Meta</th><th>Por dia útil</th><th>Sábado</th></tr></thead><tbody>${rows}</tbody></table>${ms}</div>`;
-}
-function prLinha(id,m){
-  const l=L[id],c=calc(id,m),di=diasInfo(id,m),r=reg(id,m),md=k=>c[k]!=null&&di.du>0?c[k]/di.du:null;
-  const ms=mensagens(id,m).filter(x=>x[0]==="w").map(x=>`<div class="nt">${esc(x[1])}</div>`).join("");
-  return `<div class="pc" style="margin-bottom:5pt"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8pt"><h3>${esc(l.nome)}</h3><div class="sub">${mesNome(m)} · ${TIPO[l.tipo]} · ${duSum(id,m)} dias úteis${r.folgas.length?" ("+r.folgas.length+" sem expediente)":""}</div></div>
-   <div class="cp">Composição: ${l.comp.map(([op,t])=>`${esc(t)} <b>${fmt(r.comp[op]??null)}</b>`).join(" + ")} = <b>${fmt(c.vol)}</b></div>
-   <div class="pv">${esc(l.rot)}: <span class="n">${fmt(c.vol)}</span> VOL.</div>
-   <table><thead><tr><th></th>${IND_AUTO.map(([,t])=>`<th>${t}</th>`).join("")}</tr></thead><tbody>
-   <tr><td>Meta</td>${IND_AUTO.map(([k])=>`<td><b>${fmt(c[k])}</b></td>`).join("")}</tr>
-   <tr><td>Por dia útil</td>${IND_AUTO.map(([k])=>`<td>${fmt1(md(k))}</td>`).join("")}</tr>
-   <tr><td>Sábado</td>${IND_AUTO.map(([k])=>`<td>${md(k)==null?"—":fmt1(md(k)/2)}</td>`).join("")}</tr></tbody></table>${ms}</div>`;
-}
-function printHTML(){
-  const m=D.comp,ids=exibidas();
-  let h=`<div class="ph"><div><b>Metas Comerciais · Grupo Bastazini</b><span>${esc(nomeVisao())}</span></div><div class="m">${mesNome(m)}</div></div>
-   <div class="pp">Referências: ${pctLinha(ids,m)}</div>`;
-  if(D.sel==="TODAS"){
-    h+=`<table><thead><tr><th>Loja</th><th>Dias úteis</th><th>Vendas (vol.)</th><th>Leads</th><th>Agend.</th><th>Compar.</th><th>Test drive</th><th>Trade-in</th><th>Captação</th></tr></thead><tbody>`+
-    ids.map(id=>{const l=L[id],c=calc(id,m),r=reg(id,m),cam=l.tipo==="caminhoes";
-      const sub=[TIPO[l.tipo],l.comp?l.comp.map(([op,t])=>t+" "+fmt(r.comp[op]??null)).join(" + "):"",
-        ...mensagens(id,m).filter(x=>x[0]==="w").map(x=>"⚠ "+x[1])].filter(Boolean).join(" · ");
-      const na=`<td style="color:#9db3cc">n/a</td>`;
-      return `<tr><td><b>${esc(l.nome)}</b><small>${esc(sub)}</small></td><td>${duSum(id,m)}</td><td><b>${fmt(c.vol)}</b></td><td>${fmt(c.le)}</td><td>${fmt(c.ag)}</td><td>${fmt(c.co)}</td>${cam?na+na+na:`<td>${fmt(c.td)}</td><td>${fmt(c.ti)}</td><td>${fmt(c.cap)}</td>`}</tr>`}).join("")+`</tbody></table>`;
-    const dif=PCT.filter(([k])=>new Set(ids.filter(id=>aplica(id,k)).map(id=>reg(id,m).pct[k]??null)).size>1);
-    if(dif.length)h+=`<div class="rd">Percentuais por loja: `+ids.map(id=>`${esc(L[id].nome)} — `+dif.filter(([k])=>aplica(id,k)).map(([k,t])=>`${esc(t)} ${fmtP(reg(id,m).pct[k]??null)}`).join(", ")).join(" · ")+`</div>`;
-  }else if(D.sel==="GBS"){
-    const{T,n,inc}=totalGBS(m);
-    h+=`<div class="tot"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:13pt">GB SELECT TOTAL: ${fmt(T.vol)} VOL.</b><span style="font-size:8pt;color:#b9cde6">Manaus + Boa Vista + Belém${n<3?` · PARCIAL: ${n} de 3 lojas consideradas`:""}</span></div>
-      <table><thead><tr>${IND_AUTO.map(([k,t])=>`<th>${t}${inc[k]&&T[k]!=null?" (parcial)":""}</th>`).join("")}</tr></thead><tbody><tr>${IND_AUTO.map(([k])=>`<td>${fmt(T[k])}</td>`).join("")}</tr></tbody></table></div>
-      ${REG.map(id=>prLinha(id,m)).join("")}`;
-  }else h+=prCard(ids[0],m,true);
-  h+=`<div class="rd">Dias úteis: seg–sex = 1, sábado = 0,5, domingo = 0; média do sábado = metade da média do dia útil. Volumes arredondados para cima em cada etapa. “—” = não informado.</div>`;
-  return `<div class="pr">${h}</div>`;
-}
-function prepPrint(){
-  const p=$("print"),px=96/25.4,H=279*px;
-  p.innerHTML=printHTML();p.classList.add("medir");
-  const pr=p.firstElementChild;let z=1;
-  for(let i=0;i<3;i++){pr.style.zoom=1;pr.style.width=(194/z)+"mm";const h=pr.scrollHeight;const nz=Math.min(1,H/h);if(Math.abs(nz-z)<.005)break;z=nz}
-  pr.style.width=(194/z)+"mm";pr.style.zoom=z;p.classList.remove("medir");
-}
-window.addEventListener("beforeprint",prepPrint);
-
-// ---------- eventos ----------
-const sel=$("fLoja"),dem=LOJAS.filter(l=>!l.comp);
-sel.innerHTML=`<option value="TODAS">TODAS AS LOJAS</option><option value="GBS">GB SELECT (MANAUS, BOA VISTA E BELÉM)</option><option value="gbs_itz">GB SELECT IMPERATRIZ</option>`+
-  `<optgroup label="Lojas">${dem.map(l=>`<option value="${l.id}">${esc(l.nome)}</option>`).join("")}</optgroup>`+
-  `<optgroup label="Unidades GB Select (individual)">${REG.map(id=>`<option value="${id}">${esc(L[id].nome)}</option>`).join("")}</optgroup>`;
-sel.addEventListener("change",()=>{D.sel=sel.value;guardar(false);render()});
-$("fMes").addEventListener("change",e=>{if(mesOk(e.target.value)){D.comp=e.target.value;guardar(false);render()}});
-const mover=d=>{const[y,mo]=D.comp.split("-").map(Number),x=new Date(y,mo-1+d,1);D.comp=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");guardar(false);render()};
-$("mAnt").addEventListener("click",()=>mover(-1));$("mProx").addEventListener("click",()=>mover(1));
-$("bSalvar").addEventListener("click",salvar);
-$("bBaixar").addEventListener("click",baixar);
-$("bPrint").addEventListener("click",()=>{prepPrint();try{window.print()}catch(e){}
-  if(window.self!==window.top)toast("Se a janela de impressão não abrir aqui, use “Baixar HTML completo”, abra o arquivo no navegador e clique em Imprimir / PDF.",7000)});
-$("pct").addEventListener("input",e=>{const k=e.target.dataset.p;if(!k)return;const v=parse(e.target.value);
-  exibidas().forEach(id=>{if(aplica(id,k))reg(id,D.comp).pct[k]=v});guardar(true);refresh()});
-$("view").addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.v){reg(t.dataset.v,D.comp).vol=parse(t.value);guardar(true);refresh()}
-  else if(t.dataset.c){const[id,op]=t.dataset.c.split(":");reg(id,D.comp).comp[op]=parse(t.value);guardar(true);refresh()}});
-$("view").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.du){d.open?abertos.add(d.dataset.du):abertos.delete(d.dataset.du)}},true);
-$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  const addDia=(id,ids)=>{const i=document.querySelector(`[data-fd="${id}"]`),v=i&&i.value;
-    if(!v||v.slice(0,7)!==D.comp){toast("Escolha um dia dentro de "+mesNome(D.comp)+".");return}
-    const d=+v.slice(8,10);ids.forEach(x=>{const f=reg(x,D.comp).folgas;if(!f.includes(d))f.push(d)});
-    if(pesoDia(D.comp,d)===0)toast("Domingo já não conta como dia útil; o total não muda.");
-    guardar(true);render()};
-  if(b.dataset.add)addDia(b.dataset.add,[b.dataset.add]);
-  else if(b.dataset.addall){addDia(b.dataset.addall,exibidas());exibidas().forEach(id=>abertos.add(id));render()}
-  else if(b.dataset.rm){const[id,d]=b.dataset.rm.split(":");const f=reg(id,D.comp).folgas,i=f.indexOf(+d);if(i>=0)f.splice(i,1);guardar(true);render()}});
-
-// importa as metas digitadas no painel anterior (Funil da Meta de Vendas), uma única vez por navegador
-try{if(!localStorage.getItem(KEY_MIG)){const o=JSON.parse(localStorage.getItem(KEY_OLD)||"null");
-  const MAP={"Omoda Boa Vista":"omoda_bv","Volvo Belém":"volvo_bel","VW Tocauto Auto":"vw_toc","Mitsubishi Manaus":"mit_mao","Omoda Imperatriz":"omoda_itz","GWM Boa Vista":"gwm_bv","Mitsubishi Boa Vista":"mit_bv","Volvo Manaus":"volvo_mao"};
-  let n=0;if(o&&o.lojas)for(const nm in o.lojas){const id=MAP[nm],v=o.lojas[nm]&&o.lojas[nm].meta;if(id&&v>0){reg(id,D.comp).vol=v;n++}}
-  localStorage.setItem(KEY_MIG,"1");if(n){guardar(true);setTimeout(()=>toast(`Metas de ${n} lojas importadas do painel anterior para ${mesNome(D.comp)}. Confira e clique em Salvar.`,8000),300)}}}catch(e){}
-
-render();
-if(restaurado)setTimeout(()=>toast("Alterações ainda não salvas foram recuperadas deste navegador."),300);
-}
-</script>
+  </script>
 </body>
 </html>
