@@ -19,18 +19,20 @@
 .tabs .tab:hover{background:#e5f0fa;color:var(--navy)}
 .tabs .tab[aria-selected=true]{background:#fff;color:var(--navy);border-color:var(--line);border-bottom:2px solid #fff}
 .consol-wrap{background:#fff;border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:15px;overflow:hidden;box-shadow:0 5px 20px #12345405}
-.consol-head{padding:18px 22px 14px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.consol-head{padding:14px 22px 10px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .consol-head h2{margin:0;font-size:23px;line-height:1.2}.consol-head p{margin:5px 0 0;font-size:13px;color:var(--muted)}
 .consol-scroll{overflow-x:auto;border-top:1px solid var(--line)}
-table.consol{border-collapse:collapse;width:100%;min-width:900px;font-variant-numeric:tabular-nums}
+table.consol{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
 .consol th{background:#123454;color:#fff;font-size:12px;font-weight:700;text-align:right;padding:10px 9px;white-space:nowrap;position:sticky;top:0}
 .consol th:first-child,.consol td:first-child{text-align:left}
-.consol td{border-bottom:1px solid var(--line);padding:9px;text-align:right;font-size:17px;font-weight:750;white-space:nowrap;vertical-align:top}
-.consol td:first-child{white-space:normal;font-weight:400;min-width:240px}
+.consol td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:right;font-size:15px;font-weight:750;white-space:nowrap}
+.consol td:first-child{white-space:normal;font-weight:400;min-width:190px}
+.consol tr.sep td{border-top:2px solid #9cbad1}
+.consol-foot{font-size:12px;color:var(--muted);margin:0;padding:10px 22px 0}
 .consol td small{display:block;font-size:11px;font-weight:600;color:var(--warn)}
 .consol .na{color:#a9bccc;font-weight:500;font-size:13px}
 .consol .muted{color:var(--muted);font-weight:500;font-size:14px}
-.consol .store-link{background:none;color:var(--navy);padding:0;min-height:0;font-size:15px;font-weight:750;text-align:left;text-decoration:underline;text-decoration-color:#b9cfe0;text-underline-offset:3px;border-radius:3px}
+.consol .store-link{background:none;color:var(--navy);padding:0;min-height:0;font-size:14px;font-weight:750;text-align:left;text-decoration:underline;text-decoration-color:#b9cfe0;text-underline-offset:3px;border-radius:3px}
 .consol .store-link:hover{background:none;color:var(--blue)}
 .consol .detail{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
 .consol tr.group td{background:#eaf4fc;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.08em;padding:7px 9px}
@@ -38,9 +40,9 @@ table.consol{border-collapse:collapse;width:100%;min-width:900px;font-variant-nu
 .consol tr.regional td:first-child{font-weight:750;color:#215c8e}
 .consol tr.subtotal td{background:#f6faff;border-top:1px solid #9cbad1;font-weight:800}
 .consol tr.subtotal td:first-child{font-weight:750}
-.consol tr.grand td{background:#123454;color:#fff;font-size:18px;font-weight:800;border-bottom:0}
+.consol tr.grand td{background:#123454;color:#fff;font-size:16px;font-weight:800;border-bottom:0}
 .consol tr.grand td small{color:#ffd28a}.consol tr.grand .detail{color:#b9d3ea}.consol tr.grand .na{color:#7f9ab3}
-.consol-note{font-size:12px;color:var(--muted);margin:0;padding:12px 22px 16px}
+.consol-note{font-size:12px;color:var(--muted);margin:0;padding:6px 22px 14px}
 #print-sheet .print-consol{width:100%;border-collapse:collapse;font-size:8pt;table-layout:auto}
 #print-sheet .print-consol th{background:#123454;color:#fff;font-size:7pt;line-height:1.2;text-align:center;padding:1.8mm 1mm;border:1px solid #123454}
 #print-sheet .print-consol th:first-child{text-align:left;padding-left:2mm}
@@ -56,6 +58,10 @@ table.consol{border-collapse:collapse;width:100%;min-width:900px;font-variant-nu
 #print-sheet .print-consol tr.grand td{background:#123454;color:#fff;font-weight:800}
 #print-sheet .print-consol tr.grand td small{color:#ffd28a}
 #print-sheet .print-consol tr.grand .detail{color:#b9d3ea}
+#print-sheet .print-consol tr.sep td{border-top:1.2pt solid #9cbad1}
+#print-sheet .print-consol td{font-size:10pt;padding:1.6mm 2mm}
+#print-sheet .print-consol td:first-child{font-size:9pt;font-weight:700}
+#print-sheet .print-consol th{font-size:8pt;padding:2mm}
 #print-sheet .print-consol tr{break-inside:avoid;page-break-inside:avoid}
 #print-sheet{display:none;width:190mm;color:#123454;font:10pt/1.35 Arial,Helvetica,sans-serif;--print-scale:1}
 #print-sheet *{box-sizing:border-box}
@@ -351,38 +357,36 @@ function sumStores(stores){
   return {values,coverage,expected};
 }
 function consolidatedRows(){
-  const shown=visibleStores(),rows=[],groups=[];
+  const shown=visibleStores(),rows=[];
   const regional=REGIONAL_SELECT_IDS.every(id=>shown.some(store=>store.id===id));
-  for(const [kind,label] of CONSOL_GROUPS){
-    const stores=shown.filter(store=>store.kind===kind);if(!stores.length)continue;
-    groups.push(stores);rows.push({type:'group',label});
-    for(const store of stores){
-      if(regional&&store.id==='select-mao')rows.push({type:'regional',label:'GB SELECT TOTAL',note:'Manaus + Boa Vista + Belém (Imperatriz fora)',...sumStores(REGIONAL_SELECT_IDS.map(id=>STORES.find(s=>s.id===id)))});
-      rows.push({type:'store',store});
-    }
-    if(stores.length>1)rows.push({type:'subtotal',label:'Subtotal '+label.toLowerCase().replace('gb select','GB Select'),note:stores.length+' lojas',...sumStores(stores)});
+  let last=null;
+  for(const [kind] of CONSOL_GROUPS)for(const store of shown.filter(s=>s.kind===kind)){
+    const sep=last!==null&&last!==kind;last=kind;
+    if(regional&&store.id==='select-mao'){rows.push({type:'regional',label:'GB SELECT TOTAL',sep,...sumStores(REGIONAL_SELECT_IDS.map(id=>STORES.find(s=>s.id===id)))});rows.push({type:'store',store});continue}
+    rows.push({type:'store',store,sep});
   }
-  if(groups.length>1)rows.push({type:'grand',label:'TOTAL GERAL',note:shown.length+' lojas · novos + usados + caminhões',...sumStores(groups.flat())});
+  if(shown.length>1)rows.push({type:'grand',label:'TOTAL GERAL',...sumStores(shown)});
   return rows;
 }
 function consolidatedTableHTML(print){
-  const cell=(value,coverage,expected)=>expected===0?'<span class="na">n/a</span>':integer(value)+(value!==null&&coverage<expected?`<small>parcial ${coverage}/${expected}</small>`:'');
-  const head=['Loja','Dias úteis','Vendas (vol.)','Vendas / dia útil','Leads','Agend.','Compar.','Test drive','Trade-in','Captação'];
-  const body=consolidatedRows().map(row=>{
-    if(row.type==='group')return `<tr class="group"><td colspan="10">${esc(row.label)}</td></tr>`;
-    if(row.type!=='store')return `<tr class="${row.type}"><td>${esc(row.label)}<span class="detail">${esc(row.note)}</span></td><td></td><td>${cell(row.values.sales,row.coverage.sales,row.expected.sales)}</td><td></td>${CONSOL_KEYS.slice(1).map(key=>`<td>${cell(row.values[key],row.coverage[key],row.expected[key])}</td>`).join('')}</tr>`;
-    const store=row.store,values=calculate(store),days=businessDays(state.month,storePeriod(store).daysOff),notes=printStoreNotes(store);
-    const details=[...(store.parts.length?[printComposition(store)]:[]),...(days.excluded.length?['Sem expediente: '+days.excluded.join(', ')]:[]),...(notes?[esc(notes)]:[])];
-    const name=print?`<b>${esc(store.name)}</b>`:`<button type="button" class="store-link" data-goto="${store.id}" title="Abrir as metas desta loja">${esc(store.name)}</button>`;
-    return `<tr><td>${name}${details.map(detail=>`<span class="detail">${detail}</span>`).join('')}</td><td class="muted">${weighted(days.total)}</td><td>${integer(values.sales)}</td><td class="muted">${decimal(average(values.sales,days.total))}</td>${CONSOL_KEYS.slice(1).map(key=>`<td>${appliesTo(store,key)?integer(values[key]):'<span class="na">n/a</span>'}</td>`).join('')}</tr>`;
+  const rows=consolidatedRows();let partial=false;
+  const cell=(value,coverage,expected)=>{if(expected===0)return '<span class="na">–</span>';if(value!==null&&coverage<expected){partial=true;return integer(value)+'*'}return integer(value)};
+  const head=['Loja','Vendas','Leads','Agend.','Compar.','Test drive','Trade-in','Captação'];
+  const body=rows.map(row=>{
+    const cls=[row.type!=='store'?row.type:'',row.sep?'sep':''].filter(Boolean).join(' ');
+    if(row.type!=='store')return `<tr class="${cls}"><td>${esc(row.label)}</td>${CONSOL_KEYS.map(key=>`<td>${cell(row.values[key],row.coverage[key],row.expected[key])}</td>`).join('')}</tr>`;
+    const store=row.store,values=calculate(store);
+    const name=print?esc(store.name):`<button type="button" class="store-link" data-goto="${store.id}" title="Abrir as metas desta loja">${esc(store.name)}</button>`;
+    return `<tr${cls?` class="${cls}"`:''}><td>${name}</td>${CONSOL_KEYS.map(key=>`<td>${appliesTo(store,key)?integer(values[key]):'<span class="na">–</span>'}</td>`).join('')}</tr>`;
   }).join('');
-  return `<table class="${print?'print-consol':'consol'}"><thead><tr>${head.map(label=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  const notes=[...(partial?['* soma parcial: há lojas sem meta preenchida']:[]),...(rows.some(row=>row.type==='regional')?['GB SELECT TOTAL = Manaus + Boa Vista + Belém']:[]),...(visibleStores().some(store=>store.kind==='truck')?['– não se aplica a caminhões']:[])];
+  return `<table class="${print?'print-consol':'consol'}"><thead><tr>${head.map(label=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`+(notes.length?`<p class="${print?'print-meta':'consol-foot'}">${notes.join(' · ')}</p>`:'');
 }
 function renderConsolidated(){
   const filter=FILTERS.find(item=>item.id===state.filter)||FILTERS[0];
-  $('consolidated').innerHTML=`<section class="consol-wrap" aria-label="Consolidado por loja"><header class="consol-head"><div><h2>Consolidado por loja</h2><p>${esc(filter.label)} · ${esc(monthLabel(state.month))} · ${visibleStores().length} ${visibleStores().length===1?'loja':'lojas'}</p></div></header>
+  $('consolidated').innerHTML=`<section class="consol-wrap" aria-label="Consolidado por loja"><header class="consol-head"><div><h2>Consolidado</h2><p>${esc(filter.label)} · ${esc(monthLabel(state.month))}</p></div></header>
     <div class="consol-scroll">${consolidatedTableHTML(false)}</div>
-    <p class="consol-note">Valores calculados a partir das metas de cada loja, com os arredondamentos e percentuais de cada unidade. Os usados das lojas GB Select são independentes das metas de novos. “parcial x/y” = soma apenas das lojas já preenchidas. n/a = indicador não usado em caminhões. Clique no nome de uma loja para editar as metas dela.</p></section>`;
+    <p class="consol-note">Clique no nome de uma loja para editar as metas dela.</p></section>`;
 }
 function renderView(){
   const shown=visibleStores();
