@@ -357,12 +357,12 @@ function sumStores(stores){
   return {values,coverage,expected};
 }
 function consolidatedRows(){
-  // ordem: novos, caminhões, bloco GB SELECT TOTAL (Manaus, Boa Vista, Belém) e, separado, GB Select Imperatriz
+  // ordem: novos, caminhões, GB Select Imperatriz (separada) e o bloco GB SELECT TOTAL (Manaus, Boa Vista, Belém)
   const shown=visibleStores(),rows=[];
   const regional=REGIONAL_SELECT_IDS.every(id=>shown.some(store=>store.id===id));
   const blocks=[shown.filter(s=>s.kind==='new'),shown.filter(s=>s.kind==='truck'),
-    REGIONAL_SELECT_IDS.map(id=>shown.find(s=>s.id===id)).filter(Boolean),
-    shown.filter(s=>s.kind==='used'&&!REGIONAL_SELECT_IDS.includes(s.id))].filter(block=>block.length);
+    shown.filter(s=>s.kind==='used'&&!REGIONAL_SELECT_IDS.includes(s.id)),
+    REGIONAL_SELECT_IDS.map(id=>shown.find(s=>s.id===id)).filter(Boolean)].filter(block=>block.length);
   blocks.forEach((block,i)=>block.forEach((store,j)=>{
     const sep=i>0&&j===0;
     if(regional&&store.id==='select-mao'){rows.push({type:'regional',label:'GB SELECT TOTAL',sep,...sumStores(REGIONAL_SELECT_IDS.map(id=>STORES.find(s=>s.id===id)))});rows.push({type:'store',store});return}
