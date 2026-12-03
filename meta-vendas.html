@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funil da Meta de Vendas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&display=swap">
+<style>
+/* VOICE: quadro de metas de concessionária — direto, numérico, sem enfeite.
+   IDEA: a ficha de planejamento do gerente: digita a meta de vendas e o funil se monta de trás para frente.
+   PICTURE: o funil em barras horizontais (lead → venda) com números grandes, mais trade-in e captação.
+   COLOUR and TYPE: branco, preto, vermelho sinal só no resultado; campos de digitar em amarelo de planilha. Archivo.
+   LAYOUT: entradas à esquerda, funil grande à direita; abaixo, a tabela de todas as lojas com totais. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--muted:light-dark(#666,#a3a3a3);
+  --line:light-dark(#dedede,#2c2c2c);--soft:light-dark(#f3f3f3,#1a1a1a);
+  --red:light-dark(#e4002b,#ff4d63);--inp:light-dark(#fff8dc,#2a2614);--inp-ink:light-dark(#1f4f86,#9cc7ff);
+  --bar:light-dark(#111,#e9e9e9);--bar2:light-dark(#bdbdbd,#555)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+header{border-top:6px solid var(--ink);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;font-weight:800;font-stretch:112%}
+.sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);margin-top:24px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px}
+.card+.card{margin-top:16px}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+label.f:last-child{border-bottom:0}
+label.f small{display:block;color:var(--muted);font-size:13px}
+.inp{display:flex;align-items:center;gap:6px;flex:none;color:var(--muted)}
+input,select{font:600 16px "Archivo",sans-serif;color:var(--inp-ink);background:var(--inp);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+input[type=number]{width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+input.big{width:6em;font-size:26px;font-weight:800;color:var(--red)}
+select{color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.seg{display:flex;gap:2px;background:var(--soft);padding:3px;border-radius:6px}
+.seg button{flex:1;font:600 14px "Archivo",sans-serif;border:0;background:transparent;color:var(--ink);padding:8px;border-radius:4px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* funil */
+.funnel{display:flex;flex-direction:column}
+.st{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:6px 0}
+.st .nm{font-weight:700}.st .nm small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.st .bar{height:34px;background:var(--soft);border-radius:4px;overflow:hidden}
+.st .bar i{display:block;height:100%;background:var(--bar);border-radius:4px;transition:width .35s ease}
+.st.venda .bar i{background:var(--red)}
+.st .v{font-size:clamp(26px,3.4vw,38px);font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums;text-align:right;min-width:3.2ch;line-height:1}
+.st.venda .v{color:var(--red)}
+.cv{margin-left:9.5em;padding-left:14px;font-size:13px;color:var(--muted);line-height:1}
+.cv b{color:var(--ink)}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.ex{background:var(--soft);border-radius:8px;padding:12px 14px}
+.ex .v{font-size:34px;font-weight:800;font-stretch:112%;line-height:1.05;font-variant-numeric:tabular-nums}
+.ex small{color:var(--muted);font-size:13px;display:block}
+@media(max-width:520px){.st{grid-template-columns:minmax(0,1fr) auto}.st .bar{grid-column:1/-1;grid-row:2;height:22px}.cv{margin-left:0;padding-left:0}.extra{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.st .bar i{transition:none}}
+/* tabela */
+section.all{margin-top:36px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:2px solid var(--ink);vertical-align:bottom;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input[type=number]{width:4.6em;min-height:38px;padding:6px 8px}
+tr.sel td{background:var(--soft)}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+td.vd{color:var(--red);font-weight:700}
+td button{font:600 15px "Archivo",sans-serif;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{font:600 14px "Archivo",sans-serif;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Meta de vendas do mês → funil completo</h1>
+    <p class="sub">Digite a meta de vendas; leads, agendamentos, comparecimentos, test drives, trade-in e captação saem na hora.</p>
+  </div>
+</header>
+
+<div class="top">
+  <div>
+    <div class="card">
+      <h2>01 Loja e meta</h2>
+      <label class="f"><span>Loja</span></label>
+      <select id="loja"></select>
+      <label class="f" style="margin-top:6px"><span>Meta de vendas do mês<small id="lojaNome"></small></span>
+        <span class="inp"><input class="big" type="number" id="meta" min="0" step="1" inputmode="numeric"> un.</span></label>
+      <label class="f"><span>Dias de venda no mês<small>para a meta por dia</small></span>
+        <span class="inp"><input type="number" id="dias" min="1" max="31" step="1"> dias</span></label>
+      <label class="f"><span>Meta trade-in<small>% das vendas com usado na troca</small></span>
+        <span class="inp"><input type="number" id="ti" min="0" max="100" step="1"> %</span></label>
+      <label class="f"><span>Meta captação<small id="capRef">% sobre a base escolhida</small></span>
+        <span class="inp"><input type="number" id="cap" min="0" max="100" step="1"> %</span></label>
+      <div style="padding-top:8px"><small style="color:var(--muted);font-size:13px">Captação calculada sobre</small>
+        <div class="seg" style="margin-top:4px" id="base">
+          <button type="button" data-b="vendas">Vendas</button>
+          <button type="button" data-b="trade">Trade-in</button>
+        </div></div>
+    </div>
+    <div class="card">
+      <h2>02 Taxas de conversão por etapa</h2>
+      <div id="taxas"></div>
+      <div class="row"><button class="btn" type="button" id="reset">Voltar às taxas de referência</button></div>
+    </div>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <h2 id="tituloFunil">Funil necessário</h2>
+    <div class="funnel" id="funil"></div>
+    <div class="extra" id="extra"></div>
+    <p class="note">Conta de trás para frente: vendas ÷ taxa de cada etapa, arredondando para cima (sempre o mínimo inteiro que bate a meta).</p>
+  </div>
+</div>
+
+<section class="all">
+  <h2>Todas as lojas</h2>
+  <p class="sub" style="margin:0 0 8px">Digite a meta de cada loja aqui mesmo. Clique no nome para abrir o funil dela; o total aparece no fim.</p>
+  <div class="scroll"><table id="tab"></table></div>
+  <p class="note">Metas e taxas ficam salvas neste navegador. As taxas de conversão valem para todas as lojas.</p>
+</section>
+</div>
+
+<script>
+{
+const LOJAS=[["Omoda Boa Vista",50,20],["Volvo Belém",75,20],["VW Tocauto Auto",40,20],["Mitsubishi Manaus",40,20],
+  ["Omoda Imperatriz",50,20],["GWM Boa Vista",70,20],["Mitsubishi Boa Vista",40,20],["Volvo Manaus",75,20]];
+const ETAPAS=[["lead","Lead","Agendamento",20,"Referência: 20%"],["ag","Agendamento","Comparecimento",30,"Referência: 30%"],
+  ["co","Comparecimento","Test Drive",70,"Referência: mínimo 70%"],["td","Test Drive","Venda",33,"Referência: 30–35%"]];
+const hoje=new Date();
+const diasPadrao=(()=>{const y=hoje.getFullYear(),m=hoje.getMonth(),n=new Date(y,m+1,0).getDate();let c=0;
+  for(let d=1;d<=n;d++)if(new Date(y,m,d).getDay()!==0)c++;return c})();
+const KEY="funil-meta-vendas-v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.lojas)S={};
+S.lojas=S.lojas||{};S.taxas=S.taxas||{};S.sel=S.sel??0;S.base=S.base||"vendas";S.dias=S.dias||diasPadrao;
+LOJAS.forEach(([n,t,c])=>{S.lojas[n]=Object.assign({meta:0,ti:t,cap:c},S.lojas[n])});
+ETAPAS.forEach(e=>{if(S.taxas[e[0]]==null)S.taxas[e[0]]=e[3]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("pt-BR");
+const fmt1=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:1});
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isFinite(x)&&x>=0?x:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function calc(meta,ti,cap){
+  const r=k=>num(S.taxas[k])/100;
+  const up=(x,t)=>t>0?x/t:0;
+  const td=up(meta,r("td")),co=up(td,r("co")),ag=up(co,r("ag")),lead=up(ag,r("lead"));
+  const trade=meta*ti/100;
+  const capt=(S.base==="trade"?trade:meta)*cap/100;
+  const c=x=>Math.max(0,Math.ceil(x-1e-9));
+  return{venda:c(meta),td:c(td),co:c(co),ag:c(ag),lead:c(lead),trade:c(trade),capt:c(capt)};
+}
+const nomeSel=()=>S.sel==="all"?null:LOJAS[S.sel][0];
+
+// selects e taxas
+$("loja").innerHTML=LOJAS.map((l,i)=>`<option value="${i}">${esc(l[0])}</option>`).join("")+`<option value="all">Todas as lojas (consolidado)</option>`;
+$("taxas").innerHTML=ETAPAS.map(e=>`<label class="f"><span>${e[1]} → ${e[2]}<small>${e[4]}</small></span>
+  <span class="inp"><input type="number" min="1" max="100" step="1" data-t="${e[0]}"> %</span></label>`).join("");
+
+function render(){
+  const all=S.sel==="all";
+  const n=nomeSel();
+  $("loja").value=String(S.sel);
+  ["meta","ti","cap"].forEach(k=>{$(k).disabled=all});
+  let R,meta;
+  if(all){
+    R={venda:0,td:0,co:0,ag:0,lead:0,trade:0,capt:0};
+    LOJAS.forEach(([x])=>{const L=S.lojas[x],c=calc(num(L.meta),num(L.ti),num(L.cap));for(const k in R)R[k]+=c[k]});
+    meta=R.venda;
+    if(document.activeElement!==$("meta"))$("meta").value=meta;$("ti").value="";$("cap").value="";
+    $("lojaNome").textContent="soma das metas da tabela abaixo";
+  }else{
+    const L=S.lojas[n];
+    for(const k of ["meta","ti","cap"])if(document.activeElement!==$(k))$(k).value=L[k];
+    $("lojaNome").textContent=n;
+    R=calc(num(L.meta),num(L.ti),num(L.cap));meta=num(L.meta);
+  }
+  if(document.activeElement!==$("dias"))$("dias").value=S.dias;
+  document.querySelectorAll("[data-t]").forEach(i=>{if(document.activeElement!==i)i.value=S.taxas[i.dataset.t]});
+  document.querySelectorAll("#base button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.b===S.base));
+  $("capRef").textContent=S.base==="trade"?"% dos trade-ins captados":"% das vendas";
+  $("tituloFunil").textContent="Funil necessário — "+(all?"todas as lojas":n);
+
+  const dias=Math.max(1,num(S.dias));
+  const max=Math.max(R.lead,1);
+  const st=[["lead","Leads"],["ag","Agendamentos"],["co","Comparecimentos"],["td","Test drives"],["venda","Vendas"]];
+  const conv=["lead","ag","co","td"];
+  $("funil").innerHTML=st.map(([k,t],i)=>`<div class="st ${k==="venda"?"venda":""}">
+      <div class="nm">${t}<small>${fmt1(R[k]/dias)} por dia</small></div>
+      <div class="bar"><i style="width:${(R[k]/max*100).toFixed(1)}%"></i></div>
+      <div class="v">${fmt(R[k])}</div></div>`+
+      (i<4?`<div class="cv">↓ <b>${fmt1(num(S.taxas[conv[i]]))}%</b> viram ${st[i+1][1].toLowerCase()}</div>`:"")).join("");
+  const capTxt=S.base==="trade"?"dos trade-ins":"das vendas";
+  $("extra").innerHTML=`<div class="ex"><small>Trade-in (usado na troca)</small><div class="v">${fmt(R.trade)}</div>
+      <small>${all?"soma das lojas":fmt1(num(S.lojas[n].ti))+"% das vendas"} · ${fmt1(R.trade/dias)} por dia</small></div>
+    <div class="ex"><small>Captação de usados</small><div class="v">${fmt(R.capt)}</div>
+      <small>${all?"soma das lojas":fmt1(num(S.lojas[n].cap))+"% "+capTxt} · ${fmt1(R.capt/dias)} por dia</small></div>`;
+  tabela();
+}
+
+function tabela(){
+  const cols=["Meta vendas","Trade-in %","Captação %","Leads","Agend.","Compar.","Test drive","Vendas","Trade-in","Captação"];
+  const T={lead:0,ag:0,co:0,td:0,venda:0,trade:0,capt:0};
+  const foco=document.activeElement&&document.activeElement.dataset?{l:document.activeElement.dataset.l,k:document.activeElement.dataset.k}:null;
+  const rows=LOJAS.map(([n],i)=>{const L=S.lojas[n],R=calc(num(L.meta),num(L.ti),num(L.cap));for(const k in T)T[k]+=R[k];
+    return `<tr class="${S.sel===i?"sel":""}"><td><button type="button" data-open="${i}">${esc(n)}</button></td>
+      <td><input type="number" min="0" step="1" data-l="${i}" data-k="meta" value="${L.meta}" aria-label="Meta de vendas ${esc(n)}"></td>
+      <td><input type="number" min="0" max="100" data-l="${i}" data-k="ti" value="${L.ti}" aria-label="Trade-in % ${esc(n)}"></td>
+      <td><input type="number" min="0" max="100" data-l="${i}" data-k="cap" value="${L.cap}" aria-label="Captação % ${esc(n)}"></td>
+      <td>${fmt(R.lead)}</td><td>${fmt(R.ag)}</td><td>${fmt(R.co)}</td><td>${fmt(R.td)}</td><td class="vd">${fmt(R.venda)}</td><td>${fmt(R.trade)}</td><td>${fmt(R.capt)}</td></tr>`}).join("");
+  const sig=rows.replace(/value="[^"]*"/g,"");
+  const tab=$("tab");
+  if(foco&&foco.l!=null&&tab.dataset.sig){ // digitando: só atualiza os números, sem recriar os campos
+    const tmp=document.createElement("tbody");tmp.innerHTML=rows;
+    const tr=tab.tBodies[0].rows;
+    [...tmp.rows].forEach((r,i)=>{for(let c=4;c<r.cells.length;c++)tr[i].cells[c].textContent=r.cells[c].textContent;tr[i].className=r.className});
+  }else{
+    tab.innerHTML=`<thead><tr><th>Loja</th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>
+      <tfoot><tr class="tot"><td>Total</td><td>${fmt(T.venda)}</td><td></td><td></td>
+      <td>${fmt(T.lead)}</td><td>${fmt(T.ag)}</td><td>${fmt(T.co)}</td><td>${fmt(T.td)}</td><td class="vd">${fmt(T.venda)}</td><td>${fmt(T.trade)}</td><td>${fmt(T.capt)}</td></tr></tfoot>`;
+    tab.dataset.sig="1";return;
+  }
+  const f=tab.tFoot.rows[0].cells;
+  f[1].textContent=fmt(T.venda);[["lead",4],["ag",5],["co",6],["td",7],["venda",8],["trade",9],["capt",10]].forEach(([k,c])=>f[c].textContent=fmt(T[k]));
+}
+
+const upd=()=>{save();render()};
+$("loja").addEventListener("change",e=>{S.sel=e.target.value==="all"?"all":+e.target.value;upd()});
+["meta","ti","cap"].forEach(k=>$(k).addEventListener("input",e=>{if(S.sel==="all")return;S.lojas[nomeSel()][k]=num(e.target.value);upd()}));
+$("dias").addEventListener("input",e=>{S.dias=num(e.target.value)||diasPadrao;upd()});
+$("taxas").addEventListener("input",e=>{const k=e.target.dataset.t;if(k){S.taxas[k]=num(e.target.value);upd()}});
+$("base").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.base=b.dataset.b;upd()}});
+$("reset").addEventListener("click",()=>{ETAPAS.forEach(e=>S.taxas[e[0]]=e[3]);upd()});
+$("tab").addEventListener("input",e=>{const t=e.target;if(t.dataset.l==null)return;S.lojas[LOJAS[+t.dataset.l][0]][t.dataset.k]=num(t.value);upd()});
+$("tab").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b){S.sel=+b.dataset.open;upd();$("meta").focus()}});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.dataset||document.activeElement.dataset.l==null)tabela()},0));
+render();
+}
+</script>
+</body>
+</html>

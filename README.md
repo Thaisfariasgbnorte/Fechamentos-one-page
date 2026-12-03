@@ -60,3 +60,10 @@ mesma pessoa se juntam pelo quadro CONSULTORES da aba DE-PARA (colunas I:J: nome
 - `gerar_one_page.py` — lê a planilha e grava o HTML.
 - `template.html` — layout da página (os dados entram no lugar de `/*__DADOS__*/null`).
 - `index.html` — página gerada.
+
+## Funil da meta de vendas
+
+`meta-vendas.html` — página à parte: digite a meta de vendas do mês (por loja ou na tabela de todas as lojas) e ela
+calcula de trás para frente test drives, comparecimentos, agendamentos e leads (pelas taxas de conversão editáveis:
+Lead→Agendamento 20%, Agendamento→Comparecimento 30%, Comparecimento→Test Drive 70%, Test Drive→Venda 33%),
+mais trade-in e captação pelas metas % de cada loja. Arredonda para cima; metas e taxas ficam salvas no navegador.
