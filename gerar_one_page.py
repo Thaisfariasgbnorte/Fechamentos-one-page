@@ -61,16 +61,18 @@ def num(v):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def bloco(ws, linha_ini, n_lojas):
-    """Lê lojas (col B) e 12 meses (cols C:N) a partir de linha_ini; última linha = consolidado."""
+def bloco(ws, linha_ini, n_lojas=None):
+    """Lê lojas (col B) e 12 meses (cols C:N) a partir de linha_ini até a linha CONSOLIDADO,
+    então uma loja nova incluída na aba (ex.: MG MANAUS) entra mesmo fora da CONFIGURAÇÃO."""
     lojas, cons = {}, None
-    for r in range(linha_ini, linha_ini + n_lojas + 1):
+    for r in range(linha_ini, linha_ini + 40):
         nome = ws.cell(r, 2).value
         vals = [num(ws.cell(r, c).value) for c in range(3, 15)]
-        if r == linha_ini + n_lojas:
+        if str(nome or "").strip().upper().startswith("CONSOLIDADO"):
             cons = vals
-        else:
-            lojas[nome] = vals
+            break
+        if nome:
+            lojas[str(nome).strip()] = vals
     return lojas, cons
 
 
@@ -137,7 +139,7 @@ def main(xlsx, saida, referencia=None):
         meta, meta_cons = bloco(ws, secao["META"] + 2, n)
         ini_com = secao.get("COMENTÁRIOS", ws.max_row) + 2
         comentarios = {ws.cell(r, 2).value: ws.cell(r, 3).value
-                       for r in range(ini_com, ini_com + n + 1) if ws.cell(r, 3).value}
+                       for r in range(ini_com, ini_com + n + 6) if ws.cell(r, 3).value}
         # realizado 2025 (base da comparação 2026 x 2025), quando a planilha tiver
         real25, real25_cons = {}, [None] * 12
         # aba BASE 2025: um quadro por indicador, com título "<ABA> 2025 ..."
@@ -157,6 +159,12 @@ def main(xlsx, saida, referencia=None):
             "comentarios": comentarios,
             "real2025": real25, "real2025Cons": real25_cons,
         })
+
+    # lojas que estão nas abas de indicadores mas ainda não na CONFIGURAÇÃO entram no fim da lista
+    for ind in dados["indicadores"]:
+        for nome in list(ind["real"]) + list(ind["meta"]):
+            if nome not in lojas:
+                lojas.append(nome)
 
     # Oficina: exports Linx/NBS de cada mês; a loja de cada linha vem da aba LIGAÇÃO EXPORTS
     # (mesma linha do export). Colunas: chave -> (col Linx, col NBS)
