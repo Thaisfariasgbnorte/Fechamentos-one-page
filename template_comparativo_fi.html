@@ -112,6 +112,12 @@ h2{margin:0;color:var(--ink);font-size:15px;font-weight:700}
 .previa .erro{color:var(--bad)} .previa .aviso{color:var(--warn)}
 .msg{font-size:12px;color:var(--muted);min-height:1em}
 .msg.ok{color:var(--good)} .msg.erro{color:var(--bad)}
+.versao{margin-top:3px;font-size:12px;color:var(--muted)}
+.versao b{color:var(--ink);font-weight:600}
+.atualizar input[type=text]{font:400 13px inherit;font-family:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-width:260px;max-width:100%}
+.atualizar .campo{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.historico{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.btn.perigo{color:var(--bad);border-color:var(--bad)}
 .faixa-previa{margin:0 16px 10px;padding:7px 10px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:600}
 /* aplicado só na cópia usada para gerar o PDF */
 .pdf .filters,.pdf .acoes,.pdf .meta-line span:last-child,.pdf details{display:none}
@@ -124,6 +130,7 @@ h2{margin:0;color:var(--ink);font-size:15px;font-weight:700}
       <div class="eyebrow">Performance por unidade · F&amp;I</div>
       <h1>Comparativo entre lojas</h1>
       <div class="sub" id="sub"></div>
+      <div class="versao" id="versaoInfo"></div>
     </div>
     <div class="acoes">
       <button type="button" class="btn-pdf" id="btnPdf">Gerar PDF</button>
@@ -132,6 +139,7 @@ h2{margin:0;color:var(--ink);font-size:15px;font-weight:700}
   </div>
 
   <div class="filters">
+    <label>Fechamento <select id="fVersao"></select></label>
     <label>Mês <select id="fMes"></select></label>
     <label>Lojas <select id="fLoja"><option value="">Todas as lojas</option></select></label>
     <label>Meta de retorno
@@ -149,7 +157,7 @@ h2{margin:0;color:var(--ink);font-size:15px;font-weight:700}
     <span id="ordem"></span>
     <span>Clique nos títulos para ordenar &#8645;</span>
   </div>
-  <div class="faixa-previa" id="faixaPrevia" hidden>Prévia da planilha enviada — ainda não publicada.</div>
+  <div class="faixa-previa" id="faixaPrevia" hidden>Prévia da planilha enviada — ainda não foi salva como fechamento.</div>
   <div class="notice" id="notice"></div>
 
   <div class="scroll">
@@ -193,7 +201,7 @@ h2{margin:0;color:var(--ink);font-size:15px;font-weight:700}
  </div>
  <section class="atualizar" id="atualizar" aria-labelledby="tAtualizar">
    <h2 id="tAtualizar">Atualizar dados</h2>
-   <p>Baixe a planilha base (já vem com os dados desta página), atualize no Excel e envie aqui. A página mostra uma prévia; depois é só publicar para o mesmo link mostrar os dados novos.</p>
+   <p>Baixe a planilha base (vem com os dados do fechamento que está na tela), atualize no Excel e envie aqui. A página mostra uma prévia; ao salvar, ela vira um <b>fechamento novo</b>. Os fechamentos anteriores ficam guardados do jeito que estavam e podem ser abertos no filtro “Fechamento”.</p>
    <div class="linha">
      <button type="button" class="btn" id="btnBase">Baixar planilha base</button>
      <label class="btn" for="arqBase">Enviar planilha atualizada<input type="file" id="arqBase" accept=".xlsx,.xlsm,.xls"></label>
@@ -201,18 +209,23 @@ h2{margin:0;color:var(--ink);font-size:15px;font-weight:700}
    <div class="previa" id="previa" hidden>
      <div id="previaResumo"></div>
      <div class="linha">
-       <button type="button" class="btn forte" id="btnPublicar">Publicar atualização</button>
+       <label class="campo" id="campoNome">Nome do fechamento<input type="text" id="nomeVersao" maxlength="80" placeholder="Ex.: Fechamento Outubro 2026"></label>
+     </div>
+     <div class="linha">
+       <button type="button" class="btn forte" id="btnPublicar">Salvar como novo fechamento</button>
        <button type="button" class="btn" id="btnDescartar">Descartar prévia</button>
      </div>
    </div>
    <span class="msg" id="msgAtu" aria-live="polite"></span>
+   <div class="historico" id="historico" hidden>
+     <span class="msg" id="historicoInfo"></span>
+     <button type="button" class="btn perigo" id="btnExcluir">Excluir este fechamento</button>
+   </div>
  </section>
 </div>
 
 <script>
 let D = /*__DADOS__*/null;
-// cópia do próprio modelo da página, usada para republicar com dados novos (Atualizar dados)
-const FONTE = /*__FONTE__*/null;
 const NOMES_MES = {JAN:"Janeiro",FEV:"Fevereiro",MAR:"Março",ABR:"Abril",MAI:"Maio",JUN:"Junho",JUL:"Julho",AGO:"Agosto",SET:"Setembro",OUT:"Outubro",NOV:"Novembro",DEZ:"Dezembro"};
 const SIGLAS = new Set(["GB","VW","MG","GWM","F&I"]);
 const nomeLoja = s => s.toLowerCase().replace(/[^\s(),]+/g, w => SIGLAS.has(w.toUpperCase()) ? w.toUpperCase() : (["e","de","da","do"].includes(w) ? w : w[0].toUpperCase()+w.slice(1)));
@@ -277,6 +290,7 @@ const COLS = [
   {k:"banco", t:"Principal banco", txt:true, tip:"Banco que mais aparece nas vendas da loja", f:r => r.banco ? `${esc(r.banco)}<small>${r.bancoQtd} de ${r.comBanco} vendas com banco</small>` : DASH},
   {k:"atingimento", t:"% atingimento meta", center:true, f:r => {
     if (r.meta==null) return '<span class="na">sem meta</span>';
+    if (r.atingimento==null) return `<span class="na">sem dado</span><small>meta ${brl0.format(r.meta)}</small>`;
     const s = faixa(r.projecao ?? r.atingimento); // mês parcial: cor pela projeção, como o Status do Painel
     return `<span class="st ${s}">${ICON[s]} ${pct(r.atingimento)}</span><small>${brl0.format(r.retorno||0)} de ${brl0.format(r.meta)}` + (r.projecao!=null ? ` · proj. ${pct(r.projecao)}` : "") + `</small>`;
   }},
@@ -495,7 +509,8 @@ function lerPlanilhaBase(buf){
       try { v[k] = idx[k] < 0 ? null : paraNumero(row[idx[k]]); } catch (e) { erros.push(`DADOS_MES linha ${n}, ${COLS_MES.find(c => c[0]===k)[1]}: ${e.message}.`); v[k] = null; }
     }
     if (v.aprovadas != null && v.fichas != null && v.aprovadas > v.fichas) erros.push(`DADOS_MES linha ${n}: mais fichas aprovadas que passadas.`);
-    v.banco = String(row[idx.banco] ?? "").trim().toUpperCase() || null;
+    const banco = String(row[idx.banco] ?? "").trim().toUpperCase();
+    v.banco = banco.replace(/[-—–\s]/g, "") ? banco : null; // "-" = sem banco
     if (v.financiadas > v.vendas) avisos.push(`${nomeLoja(loja)} (${mes}): mais financiamentos internos (${v.financiadas}) que vendas (${v.vendas}).`);
     if (v.bancoQtd > v.comBanco) avisos.push(`${nomeLoja(loja)} (${mes}): vendas no principal banco maiores que o total com banco.`);
     if ((dados.porMes[mes] || {})[loja]) avisos.push(`${nomeLoja(loja)} aparece mais de uma vez em ${mes}; valeu a última linha.`);
@@ -538,7 +553,7 @@ function montarPlanilhaBase(d){
     ["", "3) Na página do comparativo, em “Atualizar dados”, clique em “Enviar planilha atualizada”."],
     ["", "4) Confira a prévia e clique em “Publicar atualização”."], [],
     ["Regras", "Não mude os nomes das abas nem dos cabeçalhos. Célula vazia = sem dado; meta vazia ou 0 = sem meta."],
-    ["", "A planilha substitui tudo o que a página tem: mantenha nela todos os meses que devem aparecer."], [],
+    ["", "Cada envio vira um fechamento novo e separado; os anteriores ficam guardados sem mudança. Mantenha na planilha todos os meses que esse fechamento deve mostrar."], [],
     ["Aba DADOS_MES", "Vendas, financ. interno, volume e retorno F&I gerado: aba RELATÓRIO do Indicador Diário (colunas C, D, E e G)."],
     ["", "Retorno total LINX + NBS: LINX RES VEIC VEND FI + NBS REL VENDAS (usado no % atingimento)."],
     ["", "Principal banco: banco que mais aparece nas vendas (LINX REL VENDAS col. D + NBS REL VENDAS col. E)."],
@@ -581,24 +596,64 @@ async function salvarArquivo(nome, blob){
   return "Arquivo salvo";
 }
 
+// ---- Histórico de fechamentos: cada planilha salva vira um documento separado no banco da página ----
+const ORIGINAL = {id: "original", nome: "Versão original da página", criadoEm: null, arquivo: null, dados: D};
+let versoes = [ORIGINAL];      // mais recente primeiro; a original fica por último
+let versaoSel = null;          // id escolhido no filtro (null = abre no mais recente)
+let dadosAtuais = D;           // dados do fechamento salvo que está na tela
+let emPrevia = false;
+let db = null, usuario = null, podeSalvar = false, podeExcluir = false;
+
+const dataHora = iso => new Date(iso).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"});
+const versaoAtual = () => versoes.find(v => v.id === versaoSel) || versoes[0];
+const sugestaoNome = d => { const m = d.meses[d.meses.length - 1]; return m ? `Fechamento ${NOMES_MES[m]} ${d.ano}` : ""; };
+
+function aplicar(d, previa){
+  const ultimo = x => x.meses[x.meses.length - 1];
+  if (ultimo(d) !== ultimo(D)) $("fMes").value = ""; // mudou o último mês: abre nele
+  D = d; emPrevia = previa;
+  iniciarFiltros(); renderGrupo(); render();
+  $("faixaPrevia").hidden = !previa;
+  $("fVersao").disabled = previa;
+  mostrarVersao();
+}
+
+function mostrarVersao(){
+  const v = versaoAtual();
+  $("versaoInfo").innerHTML = emPrevia ? "<b>Prévia da planilha enviada</b> (ainda não salva)"
+    : `<b>${esc(v.nome)}</b>` + (v.criadoEm ? ` · salvo em ${dataHora(v.criadoEm)}` : "") + (v.arquivo ? ` · ${esc(v.arquivo)}` : "");
+  const salvo = v.id !== "original";
+  $("historico").hidden = emPrevia || !salvo;
+  $("historicoInfo").textContent = salvo ? `Fechamento na tela: ${v.nome}.` : "";
+  $("btnExcluir").hidden = !podeExcluir;
+}
+
+function preencherVersoes(){
+  $("fVersao").innerHTML = versoes.map((v, i) =>
+    `<option value="${esc(v.id)}">${esc(v.nome)}${v.criadoEm ? " — " + dataHora(v.criadoEm) : ""}${i === 0 && versoes.length > 1 ? " (mais recente)" : ""}</option>`).join("");
+  $("fVersao").value = versaoAtual().id;
+}
+
+function abrirVersao(id){
+  versaoSel = id;
+  const v = versaoAtual();
+  $("fVersao").value = v.id;
+  dadosAtuais = v.dados;
+  if (!emPrevia) aplicar(v.dados, false);
+}
+
+$("fVersao").onchange = () => abrirVersao($("fVersao").value);
+
 $("btnBase").onclick = async () => {
   $("btnBase").disabled = true; msgAtu("Montando a planilha…");
   try {
     if (!window.XLSX) await carregar(LIB_XLSX);
-    msgAtu(await salvarArquivo(`BASE_COMPARATIVO_FI ${D.ano}.xlsx`, montarPlanilhaBase(dadosPublicados)));
+    msgAtu(await salvarArquivo(`BASE_COMPARATIVO_FI ${dadosAtuais.ano}.xlsx`, montarPlanilhaBase(dadosAtuais)));
   } catch (e) { msgAtu("Não foi possível montar a planilha.", "erro"); console.error(e); }
   finally { $("btnBase").disabled = false; }
 };
 
-const dadosPublicados = D;
-function aplicar(d, previa){
-  const ultimo = x => x.meses[x.meses.length - 1];
-  if (ultimo(d) !== ultimo(D)) $("fMes").value = ""; // chegou mês novo: abre nele
-  D = d;
-  iniciarFiltros(); renderGrupo(); render();
-  $("faixaPrevia").hidden = !previa;
-}
-
+let arquivoPrevia = null;
 $("arqBase").onchange = async ev => {
   const arq = ev.target.files[0]; ev.target.value = "";
   if (!arq) return;
@@ -608,48 +663,97 @@ $("arqBase").onchange = async ev => {
     const {dados, erros, avisos} = lerPlanilhaBase(await arq.arrayBuffer());
     const li = (cls, t) => `<li class="${cls}">${esc(t)}</li>`;
     if (erros.length){
-      $("previa").hidden = false; $("btnPublicar").hidden = true;
-      $("previaResumo").innerHTML = `<b>${esc(arq.name)}</b> não pode ser publicada. Corrija e envie de novo:<ul>${erros.slice(0, 12).map(t => li("erro", t)).join("")}${erros.length > 12 ? li("erro", `…e mais ${erros.length - 12}.`) : ""}</ul>`;
+      $("previa").hidden = false; $("btnPublicar").hidden = true; $("campoNome").hidden = true;
+      $("previaResumo").innerHTML = `<b>${esc(arq.name)}</b> não pode ser salva. Corrija e envie de novo:<ul>${erros.slice(0, 12).map(t => li("erro", t)).join("")}${erros.length > 12 ? li("erro", `…e mais ${erros.length - 12}.`) : ""}</ul>`;
       msgAtu(""); return;
     }
+    arquivoPrevia = arq.name;
     aplicar(dados, true);
     const nLinhas = Object.values(dados.porMes).reduce((t, l) => t + Object.keys(l).length, 0);
-    $("previa").hidden = false; $("btnPublicar").hidden = false;
+    $("previa").hidden = false; $("btnPublicar").hidden = !podeSalvar; $("campoNome").hidden = !podeSalvar;
+    $("nomeVersao").value = sugestaoNome(dados);
     $("previaResumo").innerHTML = `<b>${esc(arq.name)}</b>: ${nLinhas} linhas, ${dados.lojas.length} lojas, meses ${dados.meses.join(", ")}` +
       (dados.metaGrupo.length ? `; metas ${dados.metaGrupo.map(g => g.mes).join(", ")}` : "; sem metas") +
       (Object.keys(dados.retornoNF).length ? `; real de retorno ${Object.keys(dados.retornoNF).join(", ")}` : "") +
       `. A tabela acima já mostra a prévia.` + (avisos.length ? `<ul>${avisos.slice(0, 10).map(t => li("aviso", t)).join("")}</ul>` : "");
-    msgAtu("");
+    msgAtu(podeSalvar ? "" : db ? "Você pode ver a prévia, mas só editores desta página salvam fechamentos." : "Para salvar, abra esta página no claude.ai com o seu login.", podeSalvar ? "" : "erro");
   } catch (e) { msgAtu("Não consegui ler esse arquivo. Envie a planilha base em .xlsx.", "erro"); console.error(e); }
 };
 
-$("btnDescartar").onclick = () => { aplicar(dadosPublicados, false); $("previa").hidden = true; msgAtu("Prévia descartada."); };
-
-// a página publicada é o esqueleto do claude.ai + o modelo desta página com os dados embutidos
-const ESQ_INI = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
-const ESQ_FIM = '</body></html>';
-const paraScript = v => JSON.stringify(v).replace(/<\//g, "<\\/").replace(/<!--/g, "<\\!--");
-const montarPagina = d => ESQ_INI + "\n" + FONTE.replace(/\/\*__(DADOS|FONTE)__\*\/null/g, (m, k) => k === "DADOS" ? paraScript(d) : paraScript(FONTE)) + "\n" + ESQ_FIM;
+function fecharPrevia(){ $("previa").hidden = true; arquivoPrevia = null; }
+$("btnDescartar").onclick = () => { fecharPrevia(); aplicar(dadosAtuais, false); msgAtu("Prévia descartada."); };
 
 $("btnPublicar").onclick = async () => {
-  $("btnPublicar").disabled = true; msgAtu("Publicando…");
+  const nome = $("nomeVersao").value.trim();
+  if (!nome){ msgAtu("Dê um nome ao fechamento antes de salvar.", "erro"); $("nomeVersao").focus(); return; }
+  if (!db){ msgAtu("Para salvar, abra esta página no claude.ai com o seu login.", "erro"); return; }
+  $("btnPublicar").disabled = true; msgAtu("Salvando…");
   try {
-    const art = window.claude && window.claude.use ? await window.claude.use("artifact") : null;
-    if (!art){ msgAtu("Publicar só funciona com a página aberta no claude.ai.", "erro"); return; }
-    await art.publish(montarPagina(D));
-    msgAtu("Publicado. A página vai recarregar com os dados novos.", "ok");
+    const ref = db.collection("fechamentos").doc();
+    const autor = usuario ? await usuario.id() : null;
+    await ref.set({nome, arquivo: arquivoPrevia, criadoEm: new Date().toISOString(), autor, dados: D});
+    const salvos = D;
+    fecharPrevia(); emPrevia = false; $("faixaPrevia").hidden = true; $("fVersao").disabled = false;
+    if (!versoes.some(v => v.id === ref.id)) versoes.splice(0, 0, {id: ref.id, nome, arquivo: arquivoPrevia, criadoEm: new Date().toISOString(), dados: salvos});
+    preencherVersoes(); abrirVersao(ref.id);
+    msgAtu(`“${nome}” salvo. Os fechamentos anteriores continuam guardados.`, "ok");
   } catch (e) {
     const c = e && e.code;
-    msgAtu(c === "not_writer" || c === "not_granted" ? "Só quem tem permissão de edição nesta página pode publicar."
-      : c === "conflict" ? "Outra versão foi publicada agora há pouco; a página vai recarregar. Envie a planilha de novo depois."
-      : c === "too_large" ? "A planilha ficou grande demais para publicar."
-      : "Não foi possível publicar. Tente de novo.", "erro");
+    msgAtu(c === "quota_exceeded" ? "O espaço de fechamentos acabou. Exclua fechamentos antigos que não servem mais e tente de novo."
+      : c === "invalid_argument" ? "A planilha ficou grande demais para salvar como um fechamento."
+      : c === "unauthenticated" ? "Entre no claude.ai para salvar."
+      : "Não foi possível salvar. Confira se você é editor desta página e tente de novo.", "erro");
     console.error(e);
   } finally { $("btnPublicar").disabled = false; }
 };
 
+// excluir pede dois cliques (sem janela de confirmação)
+let excluirArmado = null;
+$("btnExcluir").onclick = async () => {
+  const v = versaoAtual();
+  if (!db || v.id === "original") return;
+  if (excluirArmado !== v.id){
+    excluirArmado = v.id; $("btnExcluir").textContent = `Clique de novo para excluir “${v.nome}”`;
+    setTimeout(() => { if (excluirArmado === v.id){ excluirArmado = null; $("btnExcluir").textContent = "Excluir este fechamento"; } }, 6000);
+    return;
+  }
+  excluirArmado = null; $("btnExcluir").textContent = "Excluir este fechamento"; $("btnExcluir").disabled = true;
+  try {
+    await db.doc("fechamentos/" + v.id).delete();
+    versoes = versoes.filter(x => x.id !== v.id); versaoSel = null;
+    preencherVersoes(); abrirVersao(versoes[0].id);
+    msgAtu(`“${v.nome}” excluído.`, "ok");
+  } catch (e) { msgAtu("Não foi possível excluir. Só editores desta página podem excluir fechamentos.", "erro"); console.error(e); }
+  finally { $("btnExcluir").disabled = false; }
+};
+
+async function conectarHistorico(){
+  if (!window.claude || !window.claude.use) return;
+  [db, usuario] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+  if (usuario){
+    const [pode, editor, dono] = await Promise.all([usuario.can("data.write"), usuario.canEdit(), usuario.isOwner()]);
+    podeSalvar = !!db && pode !== false;
+    podeExcluir = !!db && (editor || dono);
+  } else podeSalvar = !!db;
+  mostrarVersao();
+  if (!db) return;
+  const timer = setTimeout(() => { if (versoes.length === 1) $("versaoInfo").innerHTML += " · <span class='na'>não foi possível carregar os fechamentos salvos ainda</span>"; }, 10000);
+  db.collection("fechamentos").orderBy("criadoEm", "desc").limit(500).onSnapshot(snap => {
+    if (!snap.metadata || !snap.metadata.fromCache) clearTimeout(timer);
+    const salvos = snap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()})).filter(v => v.dados && v.dados.porMes);
+    versoes = [...salvos, ORIGINAL];
+    if (versaoSel && !versoes.some(v => v.id === versaoSel)) versaoSel = null;
+    preencherVersoes();
+    const v = versaoAtual();
+    if (v.dados !== dadosAtuais){ dadosAtuais = v.dados; if (!emPrevia) aplicar(v.dados, false); }
+    else mostrarVersao();
+  }, e => { clearTimeout(timer); console.error(e); });
+}
+
+preencherVersoes();
 iniciarFiltros();
 renderGrupo();
 render();
+mostrarVersao();
+conectarHistorico();
 </script>
-

@@ -411,7 +411,8 @@ def ler_base(caminho):
         v = {k: _num(row[idx[k]]) or 0 for k in ("vendas", "financiadas", "volume", "retornoRel", "retorno",
                                                     "bancoQtd", "comBanco")}
         v.update({k: (_num(row[idx[k]]) if idx[k] is not None else None) for k in OPCIONAIS})
-        v["banco"] = str(row[idx["banco"]] or "").strip().upper() or None
+        banco = str(row[idx["banco"]] or "").strip().upper()
+        v["banco"] = None if banco.strip("-—– ") == "" else banco  # "-" = sem banco
         por_mes.setdefault(mes, {})[loja] = v
     metas, grupo = {}, []
     ws = wb["METAS"]

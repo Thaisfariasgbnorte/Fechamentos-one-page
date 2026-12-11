@@ -46,14 +46,16 @@ de retorno do grupo contra o real de retorno das notas fiscais. Tem botão **Ger
 
 ### Atualizar pela própria página (sem rodar nada)
 
-1. Em **Atualizar dados**, clique em **Baixar planilha base** (vem com os dados atuais).
+A página guarda um **histórico de fechamentos** no banco de dados dela (coleção `fechamentos`):
+cada planilha base salva vira um fechamento novo, os anteriores ficam guardados e podem ser
+abertos no filtro **Fechamento**. A página abre sempre no fechamento mais recente.
+
+1. Em **Atualizar dados**, clique em **Baixar planilha base** (vem com os dados do fechamento na tela).
 2. Atualize as abas `DADOS_MES`, `METAS` e `RETORNO_NF` no Excel e salve.
 3. Clique em **Enviar planilha atualizada**: a tabela mostra a prévia e a página aponta erros.
-4. Clique em **Publicar atualização**: o mesmo link passa a mostrar os dados novos para todos
-   (só quem tem permissão de edição na página consegue publicar).
+4. Dê um nome e clique em **Salvar como novo fechamento** (só editores da página salvam ou excluem).
 
-A aba LEIA-ME da planilha base diz de onde vem cada coluna (Indicador Diário F&I, METAS BI 2026 e
-Controle de Solicitações de NF).
+Na coluna "Principal banco", "-" ou vazio contam como sem banco.
 
 ### Atualizar pelo gerador
 
@@ -69,8 +71,9 @@ python3 gerar_comparativo_fi.py INDICADOR_DIARIO_FI_GB_NORTE.xlsx METAS_BI_2026.
 As planilhas originais podem vir em qualquer ordem (o gerador reconhece cada uma pelas abas).
 **% aprovação** = fichas aprovadas ÷ fichas passadas (aba Dados das Fichas, sem testes TESTE FANDI e sem rascunhos).
 
-O arquivo gerado já está no formato de publicação (sem `<html>`/`<head>`): ele leva uma cópia do
-`template_comparativo_fi.html` para conseguir se republicar com dados novos.
+O arquivo gerado já está no formato de publicação (sem `<html>`/`<head>`). Os dados que ele embute são
+só a "Versão original da página": se o banco da página já tiver fechamentos salvos, ela abre no mais
+recente. Para mostrar dados novos, salve-os como fechamento (pela página) em vez de republicar o HTML.
 
 ## Arquivos
 
