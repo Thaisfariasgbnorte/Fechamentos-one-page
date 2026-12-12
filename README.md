@@ -55,6 +55,11 @@ Porcentagens aparecem sem casa decimal (98,8% → 99%).
 **Nomes de consultores**: aparecem num formato só ("Karina de Carvalho Pereira"). Grafias diferentes da
 mesma pessoa se juntam pelo quadro CONSULTORES da aba DE-PARA (colunas I:J: nome no export → nome padrão).
 
+## Memória dos fechamentos
+
+Cada mês fechado fica guardado em `fechamentos/AAAA-MM/`: a One Page daquele fechamento (`index.html`,
+com os dados congelados) e o PDF. Novembro/2026: `fechamentos/2026-11/`.
+
 ## Arquivos
 
 - `gerar_one_page.py` — lê a planilha e grava o HTML.
