@@ -37,6 +37,8 @@ INDICADORES = [
 # grafias diferentes da mesma pessoa (chave sem acento, maiúscula) -> nome padrão;
 # preenchido pelo quadro CONSULTORES da aba DE-PARA (colunas I:J)
 NOMES_IGUAIS = {}
+# consultor que mudou de loja a partir de um mês (quadro MUDANÇA DE LOJA da DE-PARA): chave -> (loja, mês 0-11)
+MUDANCAS = {}
 MINUSCULAS = {"de", "da", "do", "das", "dos", "e"}
 _padrao = {}
 
@@ -110,6 +112,17 @@ def main(xlsx, saida, referencia=None):
                 de, para = dp.cell(r, 9).value, dp.cell(r, 10).value
                 if de and para:
                     NOMES_IGUAIS[chave(de)] = chave(para)
+        # mudança de loja a partir de um mês (DE-PARA, colunas L:N): nome -> (loja nova, mês de início)
+        if "MUDANÇA DE LOJA" in str(dp["L1"].value or ""):
+            chave = lambda t: unicodedata.normalize("NFD", " ".join(str(t).split())).encode("ascii", "ignore").decode().upper()
+            for r in range(2, dp.max_row + 1):
+                nome, loja_nova, desde = dp.cell(r, 12).value, dp.cell(r, 13).value, dp.cell(r, 14).value
+                if not (nome and loja_nova and desde):
+                    continue
+                d = str(desde).strip().lower()[:3]
+                m = MESES.index(d) if d in MESES else (int(desde) - 1 if str(desde).strip().isdigit() else None)
+                if m is not None:
+                    MUDANCAS[chave(nome)] = (str(loja_nova).strip(), m)
 
     dados = {
         "empresa": cfg["C6"].value,
@@ -184,6 +197,9 @@ def main(xlsx, saida, referencia=None):
                 continue  # faixa "MÊS — cole aqui..." ou linha sem números
             if str(nome).strip().upper() in ("TOTAL", "NOME") or str(nome).startswith("Filtros "):
                 continue  # linha de total/cabeçalho do export (a LIGAÇÃO EXPORTS também ignora)
+            mud = MUDANCAS.get(unicodedata.normalize("NFD", " ".join(str(nome).split())).encode("ascii", "ignore").decode().upper())
+            if mud and int(mes) - 1 >= mud[1]:
+                loja = mud[0]   # trocou de loja a partir deste mês
             linhas.append({"mes": int(mes) - 1, "origem": origem, "nome": nome_consultor(nome),
                            "loja": loja or "SEM LOJA", **reg})
 

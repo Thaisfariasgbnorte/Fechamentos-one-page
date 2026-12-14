@@ -55,6 +55,10 @@ Porcentagens aparecem sem casa decimal (98,8% → 99%).
 **Nomes de consultores**: aparecem num formato só ("Karina de Carvalho Pereira"). Grafias diferentes da
 mesma pessoa se juntam pelo quadro CONSULTORES da aba DE-PARA (colunas I:J: nome no export → nome padrão).
 
+**Mudança de loja a partir de um mês**: no quadro MUDANÇA DE LOJA da aba DE-PARA (colunas L:N), o consultor
+passa para a loja nova só do mês informado em diante (os meses anteriores continuam na loja antiga). Vale para
+a One Page (oficina e ranking); as fórmulas da planilha continuam usando o DE-PARA sem mês.
+
 ## Memória dos fechamentos
 
 Cada mês fechado fica guardado em `fechamentos/AAAA-MM/`: a One Page daquele fechamento (`index.html`,
