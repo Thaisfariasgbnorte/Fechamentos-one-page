@@ -577,7 +577,7 @@ function renderOficina(){
   const of = Object.fromEntries(LOJAS.map(l => [l, somaOficina(mm.map(o => o.porLoja[l]))]));
   const cons = somaOficina(mm.map(o => o.cons));
   document.getElementById("ofNota").textContent = `Export Linx/NBS · ${notaPer(per)}`;
-  const cols = [["passagens","Passagens",v=>nf0.format(v)],["mo","Mão de obra",brlK],["pctMo","% obj. MO",null],["pecas","Peças",brlK],["pctPecas","% obj. peças",null],["total","Total oficina",brlK],["projecao","Projeção fat.",brlK],["ticket","Ticket",brl],["margemPecas","Margem peças",pct],["pecasMo","Peças / MO",v=>nf1.format(v)+"×"]];
+  const cols = [["passagens","Passagens",v=>nf0.format(v)],["mo","Mão de obra",brlK],["pecas","Peças",brlK],["total","Total oficina",brlK],["projecao","Projeção fat.",brlK],["ticket","Ticket",brl],["margemPecas","Margem peças",pct],["pecasMo","Peças / MO",v=>nf1.format(v)+"×"]];
   const cell = (r, [k,,f]) => { const v = r?.[k]; if (v == null) return `<td class="n muted">—</td>`; return `<td class="n"${dv(v)}>${f?f(v):pill(v)}</td>`; };
   const mix = r => r && r.total ? `<div class="bar2" title="MO ${pct(r.mo/r.total)} · Peças ${pct(r.pecas/r.total)}"><span style="width:${r.mo/r.total*100}%"></span><span style="width:${r.pecas/r.total*100}%"></span></div>` : "";
   document.getElementById("tblOficina").innerHTML =
