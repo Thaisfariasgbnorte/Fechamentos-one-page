@@ -21,7 +21,7 @@
 #gen,#vw,#mit{width:100%;margin:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-#rc-tab td{padding:6px 4px}
+#rc-tab{font-size:13px}#rc-tab th{font-size:12px}#rc-tab td{padding:5px 3px;vertical-align:middle}#rc-tab input,#rc-tab select{font-size:13px;padding:5px 6px;min-height:0}#rc-tab .sub{display:block;font-size:12px;color:var(--muted)}
 .tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:8px;width:fit-content;max-width:100%;flex-wrap:wrap}
 .tabs button{border:0;background:transparent;font-weight:600}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
@@ -488,9 +488,9 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
   </div>
   <div class="scroll">
     <table id="rc-tab">
-      <thead><tr><th>Loja</th><th>Chassi</th><th>Modelo</th><th>Programa</th><th>Venda</th><th class="n">Previsto</th><th>Previsão de pagamento</th><th>Status</th><th>Data do pagamento</th><th class="n">Recebido</th><th class="n">Diferença</th><th>Observação</th></tr></thead>
+      <thead><tr><th>Loja</th><th>Chassi · modelo</th><th>Programa · venda</th><th class="n">Previsto</th><th>Previsão</th><th>Status</th><th>Pago em</th><th class="n">Recebido</th><th class="n">Diferença</th><th>Observação</th></tr></thead>
       <tbody></tbody>
-      <tfoot><tr><td colspan="5" id="rc-fn"></td><td class="n" id="rc-fprev"></td><td colspan="3"></td><td class="n" id="rc-frec"></td><td class="n" id="rc-fdif"></td><td></td></tr></tfoot>
+      <tfoot><tr><td colspan="3" id="rc-fn"></td><td class="n" id="rc-fprev"></td><td colspan="3"></td><td class="n" id="rc-frec"></td><td class="n" id="rc-fdif"></td><td></td></tr></tfoot>
     </table>
   </div>
   <p class="small muted" style="margin:0">A previsão de pagamento sai das regras de cada marca e pode ser ajustada: Mitsubishi, Performance HPE até 30 dias após o fechamento do mês e Trade-In até o fim do mês seguinte; VWCO, bônus da circular e Plano de Capitalização no mês seguinte ao faturamento e usados em até 30 dias. Ao marcar “Pago”, o recebido e a data do pagamento são preenchidos com o previsto e a data de hoje; corrija se o crédito veio diferente. O controle fica salvo para todos que têm acesso à página.</p>
@@ -1351,7 +1351,7 @@ function parse(s){
   else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
   const v=parseFloat(s);return Number.isFinite(v)?v:0;
 }
-const STATUS=[["aguardando","Aguardando pagamento"],["aenviar","A enviar"],["enviado","Enviado"],["analise","Em análise"],["aprovado","Aprovado"],["pago","Pago"],["recusado","Recusado"],["estornado","Estornado"]];
+const STATUS=[["aguardando","Aguardando"],["aenviar","A enviar"],["enviado","Enviado"],["analise","Em análise"],["aprovado","Aprovado"],["pago","Pago"],["recusado","Recusado"],["estornado","Estornado"]];
 const FECHADO=new Set(["pago","recusado","estornado"]);
 const MARCAS={vw:{nome:"Tocauto Caminhões (VWCO)",mod:()=>window.VW},mit:{nome:"Mitsubishi (HPE)",mod:()=>window.MIT}};
 const pad=n=>String(n).padStart(2,"0");
@@ -1408,25 +1408,26 @@ function drawResumo(){
   $("rc-meses").innerHTML=ks.length?ks.map(k=>{const m=meses.get(k);return `<div><div class="bar-h small"><span>${k==="sem data"?"Sem data prevista":mesNome(k)} · ${m.n} bônus</span><b class="num">${brl(m.v)}</b></div><div class="track" style="height:10px"><div class="fill" style="width:${m.v/mx*100}%;background:var(--ink)"></div><div class="fill" style="width:${m.venc/mx*100}%;background:var(--bad)"></div></div></div>`;}).join("")
     :'<span class="small muted">Nada em aberto.</span>';
 }
+const lojaCurta=l=>String(l||"").replace(/^Mitsubishi /,"").replace(/^DN \d+ · /,"");
 function linha(d){
   const s=situacao(d),dis=somenteLeitura?" disabled":"";
   const dif=s==="pago"?num(d.recebido)-num(d.previsto):null;
   return `<tr data-id="${esc(d.id)}">
-    <td>${esc(d.loja)}</td><td style="white-space:nowrap">${esc(d.chassi)}</td><td>${esc(d.modelo)}</td><td>${esc(d.prog)}</td><td>${esc(isoBr(d.dataVenda))}</td>
-    <td class="n">${brl(num(d.previsto))}</td>
-    <td><input type="date" data-f="prev" value="${esc(d.prev||"")}" style="width:150px${s==="vencido"?";border-color:var(--bad);color:var(--bad)":""}" aria-label="Previsão de pagamento"${dis}></td>
-    <td><select data-f="status" style="width:180px" aria-label="Status"${dis}>${STATUS.map(([k,t])=>`<option value="${k}"${d.status===k?" selected":""}>${t}</option>`).join("")}</select></td>
-    <td><input type="date" data-f="dataPgto" value="${esc(d.dataPgto||"")}" style="width:150px" aria-label="Data do pagamento"${dis}></td>
-    <td class="n"><input class="n" type="text" inputmode="decimal" data-f="recebido" value="${num(d.recebido)?num(d.recebido).toLocaleString("pt-BR",{minimumFractionDigits:2}):""}" style="width:120px" aria-label="Valor recebido"${dis}></td>
-    <td class="n"${dif&&Math.abs(dif)>0.005?` style="color:${dif<0?"var(--bad)":"var(--good)"};font-weight:600"`:""}>${dif===null?"":brl(dif)}</td>
-    <td><input type="text" data-f="obs" value="${esc(d.obs||"")}" style="width:200px" aria-label="Observação"${dis}></td></tr>`;
+    <td>${esc(lojaCurta(d.loja))}</td><td style="white-space:nowrap">${esc(d.chassi)}<span class="sub">${esc(d.modelo)}</span></td><td>${esc(d.prog)}<span class="sub">venda ${esc(isoBr(d.dataVenda))}</span></td>
+    <td class="n" style="white-space:nowrap">${brl(num(d.previsto))}</td>
+    <td><input type="date" data-f="prev" value="${esc(d.prev||"")}" style="width:124px${s==="vencido"?";border-color:var(--bad);color:var(--bad)":""}" aria-label="Previsão de pagamento"${dis}></td>
+    <td><select data-f="status" style="width:112px" aria-label="Status"${dis}>${STATUS.map(([k,t])=>`<option value="${k}"${d.status===k?" selected":""}>${t}</option>`).join("")}</select></td>
+    <td><input type="date" data-f="dataPgto" value="${esc(d.dataPgto||"")}" style="width:124px" aria-label="Data do pagamento"${dis}></td>
+    <td class="n"><input class="n" type="text" inputmode="decimal" data-f="recebido" value="${num(d.recebido)?num(d.recebido).toLocaleString("pt-BR",{minimumFractionDigits:2}):""}" style="width:96px" aria-label="Valor recebido"${dis}></td>
+    <td class="n" style="white-space:nowrap${dif&&Math.abs(dif)>0.005?`;color:${dif<0?"var(--bad)":"var(--good)"};font-weight:600`:""}">${dif===null?"":brl(dif)}</td>
+    <td><input type="text" data-f="obs" value="${esc(d.obs||"")}" style="width:100%;min-width:90px" aria-label="Observação"${dis}></td></tr>`;
 }
 function drawTabela(){
   const tb=$("rc-tab").tBodies[0];
   if(tb.contains(document.activeElement)){pendente=true;return;}
   pendente=false;
   const l=filtrados();
-  tb.innerHTML=l.length?l.map(linha).join(""):`<tr><td colspan="12" class="muted small">${visiveis().length?"Nenhum bônus com esses filtros.":"Nenhum recebível lançado para esta marca. Clique em “Gerar a partir do faturamento real”."}</td></tr>`;
+  tb.innerHTML=l.length?l.map(linha).join(""):`<tr><td colspan="10" class="muted small">${visiveis().length?"Nenhum bônus com esses filtros.":"Nenhum recebível lançado para esta marca. Clique em “Gerar a partir do faturamento real”."}</td></tr>`;
   const r=resumo(l);
   $("rc-fn").textContent=`${l.length} bônus na lista`;$("rc-fprev").textContent=brl(l.reduce((a,d)=>a+num(d.previsto),0));
   $("rc-frec").textContent=brl(l.reduce((a,d)=>a+num(d.recebido),0));
