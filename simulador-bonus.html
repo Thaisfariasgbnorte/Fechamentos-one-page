@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de bônus de montadora</title>
-<meta name="claude:search" content="Calculadora para simular o bônus pago pela montadora à concessionária. Cada loja define a base do bônus, os critérios com peso, meta e realizado, e a régua de pagamento por faixa de atingimento; a página mostra o bônus conquistado, quanto falta para a próxima faixa e compara cenários salvos. Visual em preto e branco com faixas verde, amarela e vermelha, como um painel de indicadores.">
+<meta name="claude:search" content="Calculadora para simular o bônus comercial pago pela montadora à concessionária sobre a venda de veículos. Cada loja define a base do bônus, os critérios com peso, meta e realizado, e a régua de pagamento por faixa de atingimento; a página mostra o bônus conquistado, quanto falta para a próxima faixa e compara cenários salvos. Visual em preto e branco com faixas verde, amarela e vermelha, como um painel de indicadores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
@@ -116,8 +116,8 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
 
 <header>
   <div>
-    <h1>Simulador de bônus de montadora</h1>
-    <p>Lance a base, as metas e o realizado de cada critério: o bônus é recalculado na hora pela régua de pagamento da montadora.</p>
+    <h1>Simulador de bônus de montadora · Comercial</h1>
+    <p>Bônus da montadora sobre a venda de veículos: lance a base, as metas e o realizado de cada critério e o bônus é recalculado na hora pela régua de pagamento.</p>
   </div>
   <div class="hctl">
     <label>Loja
@@ -137,7 +137,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
     <div class="row">
       <div>Potencial máximo<b class="num" id="t-pot">R$ 0</b></div>
       <div>Do potencial<b class="num" id="t-pct">0%</b></div>
-      <div>Sobre a base<b class="num" id="t-base">0%</b></div>
+      <div><span id="t-baselbl">Sobre a base</span><b class="num" id="t-base">0%</b></div>
     </div>
     <div class="status" id="t-status"></div>
   </div>
@@ -155,7 +155,8 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
   <div class="grid-base">
     <label>Forma de cálculo
       <select id="modo">
-        <option value="pct">% sobre uma base (ex.: compras de peças)</option>
+        <option value="pct">% sobre o faturamento de veículos</option>
+        <option value="unid">Valor por veículo vendido</option>
         <option value="fixo">Valor fixo por período</option>
       </select>
     </label>
@@ -167,6 +168,12 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
     </label>
     <label id="l-pctMax">Bônus máximo (% da base)
       <input id="pctMax" class="n" type="text" inputmode="decimal">
+    </label>
+    <label id="l-unid">Veículos vendidos (unid.)
+      <input id="unid" class="n" type="text" inputmode="decimal">
+    </label>
+    <label id="l-valorUnit">Bônus máximo por veículo (R$)
+      <input id="valorUnit" class="n" type="text" inputmode="decimal">
     </label>
     <label id="l-fixo">Valor máximo do bônus (R$)
       <input id="fixo" class="n" type="text" inputmode="decimal">
@@ -194,7 +201,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
       <tfoot><tr><td>Total</td><td class="n" id="f-peso"></td><td colspan="6"></td><td class="n" id="f-pot"></td><td class="n" id="f-bon"></td><td></td></tr></tfoot>
     </table>
   </div>
-  <p class="small muted" style="margin:0">Sentido ↑: quanto maior melhor (atingimento = realizado ÷ meta). Sentido ↓: quanto menor melhor, como retorno ou prazo (atingimento = meta ÷ realizado). Gatilho marcado: se o critério ficar abaixo da primeira faixa, a loja perde o bônus todo.</p>
+  <p class="small muted" style="margin:0">Sentido ↑: quanto maior melhor (atingimento = realizado ÷ meta). Sentido ↓: quanto menor melhor, como estoque envelhecido (atingimento = meta ÷ realizado). Gatilho marcado: se o critério ficar abaixo da primeira faixa, a loja perde o bônus todo.</p>
 </section>
 
 <div class="two">
@@ -218,7 +225,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
   <div class="shead">
     <h2>Cenários salvos</h2>
     <div class="btns">
-      <input id="cenNome" type="text" placeholder="Nome do cenário (ex.: realista dez)" style="width:260px">
+      <input id="cenNome" type="text" placeholder="Nome do cenário (ex.: realista dezembro)" style="width:260px">
       <button class="pri" id="salvarCen">Salvar cenário</button>
       <button class="ghost" id="copiar">Copiar resumo</button>
     </div>
@@ -241,25 +248,25 @@ const LOJAS=["MITSUBISHI BOA VISTA","MITSUBISHI MANAUS","OMODA BOA VISTA","OMODA
 const CORES=["#111111","#1f6fb2","#1d7a4a","#9a6400","#b3261e","#6b4fa0","#4f4f4f","#0f7c86","#a0457a","#7a7a1f"];
 const REGUA_PADRAO=[{de:90,paga:50},{de:95,paga:80},{de:100,paga:100},{de:105,paga:110},{de:110,paga:120}];
 const PRESETS={
-  pv:{nome:"Pós-vendas completo",base:{modo:"pct",baseNome:"Compras de peças na montadora",base:600000,pctMax:3,fixo:0,teto:120,interp:false},crit:[
-    ["Compras de peças × meta",30,"+",600000,560000,true],
-    ["Faturamento de mão de obra",20,"+",250000,240000,false],
-    ["Passagens na oficina",15,"+",900,870,false],
-    ["Pesquisa de satisfação (CEM/NPS)",20,"+",90,88,true],
-    ["Retorno de serviço (%)",15,"-",3,3.5,false]]},
-  pecas:{nome:"Só peças e acessórios",base:{modo:"pct",baseNome:"Compras de peças na montadora",base:400000,pctMax:2.5,fixo:0,teto:120,interp:true},crit:[
-    ["Compras de peças × meta",50,"+",400000,410000,true],
-    ["Acessórios",20,"+",40000,30000,false],
-    ["Disponibilidade de estoque (%)",15,"+",92,90,false],
-    ["Pedidos emergenciais (%)",15,"-",10,12,false]]},
-  qual:{nome:"Programa de qualidade (valor fixo)",base:{modo:"fixo",baseNome:"",base:0,pctMax:0,fixo:50000,teto:110,interp:false},crit:[
-    ["Pesquisa de satisfação",40,"+",90,91,true],
-    ["Auditoria de padrões",30,"+",85,80,false],
-    ["Treinamentos concluídos (%)",15,"+",100,90,false],
-    ["Prazo de garantia (dias)",15,"-",30,28,false]]},
-  vazio:{nome:"Em branco",base:{modo:"pct",baseNome:"",base:0,pctMax:0,fixo:0,teto:120,interp:false},crit:[["Critério 1",100,"+",0,0,false]]}
+  vol:{nome:"Volume e qualidade de vendas",base:{modo:"pct",baseNome:"Faturamento de veículos (NFs da montadora)",base:5000000,pctMax:2,unid:0,valorUnit:0,fixo:0,teto:120,interp:false},crit:[
+    ["Vendas de veículos novos (unid.) × meta",35,"+",40,37,true],
+    ["Emplacamentos varejo (unid.)",15,"+",30,29,false],
+    ["Penetração do banco da montadora (%)",15,"+",35,30,false],
+    ["Pesquisa de satisfação de vendas (CSI/NPS)",20,"+",90,88,true],
+    ["Estoque com mais de 90 dias (%)",15,"-",10,12,false]]},
+  unid:{nome:"Bônus por veículo vendido",base:{modo:"unid",baseNome:"",base:0,pctMax:0,unid:38,valorUnit:1500,fixo:0,teto:120,interp:true},crit:[
+    ["Vendas de veículos novos (unid.) × meta",50,"+",40,38,true],
+    ["Modelos foco / mix (unid.)",20,"+",12,10,false],
+    ["Vendas diretas e frotistas (unid.)",10,"+",8,8,false],
+    ["Pesquisa de satisfação de vendas (CSI/NPS)",20,"+",90,91,false]]},
+  tri:{nome:"Meta trimestral (valor fixo)",base:{modo:"fixo",baseNome:"",base:0,pctMax:0,unid:0,valorUnit:0,fixo:80000,teto:110,interp:false},crit:[
+    ["Vendas do trimestre (unid.) × meta",40,"+",120,114,true],
+    ["Market share na região (%)",25,"+",8,7.6,false],
+    ["Test drives / leads convertidos (%)",15,"+",20,18,false],
+    ["Pesquisa de satisfação de vendas (CSI/NPS)",20,"+",90,89,false]]},
+  vazio:{nome:"Em branco",base:{modo:"pct",baseNome:"",base:0,pctMax:0,unid:0,valorUnit:0,fixo:0,teto:120,interp:false},crit:[["Critério 1",100,"+",0,0,false]]}
 };
-const KEY="simbonus:v1";
+const KEY="simbonus-comercial:v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
@@ -284,7 +291,7 @@ function load(){
 }
 let store=window.claude?.hot?.data?.store||load();
 if(!store.cenarios)store.cenarios=[];
-const cfg=()=>store.lojas[store.atual]||(store.lojas[store.atual]=fromPreset("pv"));
+const cfg=()=>store.lojas[store.atual]||(store.lojas[store.atual]=fromPreset("vol"));
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}
 }
@@ -292,7 +299,7 @@ window.claude?.hot?.snapshot?.(()=>({store}));
 
 function calc(c){
   const regua=[...c.regua].filter(r=>Number.isFinite(r.de)).sort((a,b)=>a.de-b.de);
-  const pot=c.modo==="pct"?c.base*c.pctMax/100:c.fixo;
+  const pot=c.modo==="pct"?c.base*c.pctMax/100:c.modo==="unid"?(c.unid||0)*(c.valorUnit||0):c.fixo;
   const somaPeso=c.crit.reduce((s,x)=>s+(+x.peso||0),0)||1;
   const teto=c.teto>0?c.teto:Infinity;
   const fator=a=>{
@@ -327,16 +334,16 @@ function calc(c){
 function drawLojas(){
   $("loja").innerHTML=LOJAS.map(l=>`<option${l===store.atual?" selected":""}>${esc(l)}</option>`).join("");
   $("preset").innerHTML=Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.nome)}</option>`).join("");
-  $("preset").value=cfg().preset||"pv";
+  $("preset").value=cfg().preset||"vol";
 }
 const fmtIn=v=>v?nf(v,2):"";
 function drawBase(){
   const c=cfg();
   $("modo").value=c.modo;$("baseNome").value=c.baseNome||"";$("base").value=fmtIn(c.base);
-  $("pctMax").value=fmtIn(c.pctMax);$("fixo").value=fmtIn(c.fixo);$("teto").value=fmtIn(c.teto);$("interp").checked=!!c.interp;
+  $("pctMax").value=fmtIn(c.pctMax);$("fixo").value=fmtIn(c.fixo);$("unid").value=fmtIn(c.unid);$("valorUnit").value=fmtIn(c.valorUnit);$("teto").value=fmtIn(c.teto);$("interp").checked=!!c.interp;
   const p=c.modo==="pct";
   for(const id of["l-baseNome","l-base","l-pctMax"])$(id).hidden=!p;
-  $("l-fixo").hidden=p;
+  $("l-fixo").hidden=c.modo!=="fixo";$("l-unid").hidden=$("l-valorUnit").hidden=c.modo!=="unid";
 }
 function drawCrit(){
   $("crit").tBodies[0].innerHTML=cfg().crit.map(x=>`<tr data-id="${x.id}">
@@ -379,7 +386,8 @@ function update(){
   $("t-lbl").textContent="Bônus conquistado · "+store.atual;
   $("t-val").textContent=brl(r.total);$("t-pot").textContent=brl(r.pot);
   $("t-pct").textContent=pct(pc);
-  $("t-base").textContent=c.modo==="pct"&&c.base>0?nf(r.total/c.base*100,2)+"%":"–";
+  $("t-base").textContent=c.modo==="pct"&&c.base>0?nf(r.total/c.base*100,2)+"%":c.modo==="unid"&&c.unid>0?brl(r.total/c.unid):"–";
+  $("t-baselbl").textContent=c.modo==="unid"?"Por veículo":"Sobre a base";
   const st=$("t-status");
   if(r.gatilhoFalhou.length){st.className="status bad";st.textContent="Gatilho não atingido: "+r.gatilhoFalhou.map(l=>l.nome).join(", ")+". Sem ele, o bônus seria "+brl(r.bruto)+".";}
   else if(pc>=100){st.className="status ok";st.textContent="Potencial máximo garantido"+(pc>100?" e acelerador acima de 100%.":".");}
@@ -421,8 +429,8 @@ $("aplicar").addEventListener("click",()=>{
   const k=$("preset").value;
   store.lojas[store.atual]=fromPreset(k);drawAll();toast("Modelo “"+PRESETS[k].nome+"” aplicado em "+store.atual);
 });
-for(const id of["base","pctMax","fixo","teto"])$(id).addEventListener("input",e=>{cfg()[id]=parse(e.target.value);update();});
-for(const id of["base","pctMax","fixo","teto"])$(id).addEventListener("blur",e=>{e.target.value=fmtIn(cfg()[id]);});
+for(const id of["base","pctMax","fixo","unid","valorUnit","teto"])$(id).addEventListener("input",e=>{cfg()[id]=parse(e.target.value);update();});
+for(const id of["base","pctMax","fixo","unid","valorUnit","teto"])$(id).addEventListener("blur",e=>{e.target.value=fmtIn(cfg()[id]);});
 $("baseNome").addEventListener("input",e=>{cfg().baseNome=e.target.value;save();});
 $("modo").addEventListener("change",e=>{cfg().modo=e.target.value;drawBase();update();});
 $("interp").addEventListener("change",e=>{cfg().interp=e.target.checked;update();});
@@ -458,8 +466,8 @@ $("cens").addEventListener("click",e=>{
 });
 $("copiar").addEventListener("click",async()=>{
   const c=cfg(),r=last;
-  const lin=[`Simulação de bônus · ${store.atual}`,
-    c.modo==="pct"?`Base: ${c.baseNome||"base"} ${brl(c.base)} × ${nf(c.pctMax)}% = potencial ${brl(r.pot)}`:`Potencial (valor fixo): ${brl(r.pot)}`,
+  const lin=[`Simulação de bônus comercial · ${store.atual}`,
+    c.modo==="pct"?`Base: ${c.baseNome||"base"} ${brl(c.base)} × ${nf(c.pctMax)}% = potencial ${brl(r.pot)}`:c.modo==="unid"?`Base: ${nf(c.unid)} veículos × ${brl(c.valorUnit)} = potencial ${brl(r.pot)}`:`Potencial (valor fixo): ${brl(r.pot)}`,
     ...r.linhas.map(l=>`- ${l.nome} (peso ${nf(l.peso)}%): meta ${nf(l.meta)} · realizado ${nf(l.real)} · atingimento ${pct(l.at)} · paga ${pct(l.f)} → ${brl(r.gatilhoFalhou.length?0:l.bonus)}`),
     `Bônus total: ${brl(r.total)} (${pct(r.pot>0?r.total/r.pot*100:0)} do potencial)`];
   if(r.gatilhoFalhou.length)lin.push("Gatilho não atingido: "+r.gatilhoFalhou.map(l=>l.nome).join(", "));
