@@ -21,7 +21,7 @@
 #gen,#vw,#mit{width:100%;margin:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-#rc-tab{font-size:13px}#rc-tab th{font-size:12px}#rc-tab td{padding:5px 3px;vertical-align:middle}#rc-tab input,#rc-tab select{font-size:13px;padding:5px 6px;min-height:0}#rc-tab .sub{display:block;font-size:12px;color:var(--muted)}
+#rc{width:min(calc(100vw - 32px),1600px);align-self:center}#rc-tab td{padding:6px 4px}#rc-tab input,#rc-tab select{font-size:15px;padding:6px 8px;min-height:36px}#rc-tab .sub{display:block;font-size:13px;color:var(--muted)}
 .tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:8px;width:fit-content;max-width:100%;flex-wrap:wrap}
 .tabs button{border:0;background:transparent;font-weight:600}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
@@ -1415,12 +1415,12 @@ function linha(d){
   return `<tr data-id="${esc(d.id)}">
     <td>${esc(lojaCurta(d.loja))}</td><td style="white-space:nowrap">${esc(d.chassi)}<span class="sub">${esc(d.modelo)}</span></td><td>${esc(d.prog)}<span class="sub">venda ${esc(isoBr(d.dataVenda))}</span></td>
     <td class="n" style="white-space:nowrap">${brl(num(d.previsto))}</td>
-    <td><input type="date" data-f="prev" value="${esc(d.prev||"")}" style="width:124px${s==="vencido"?";border-color:var(--bad);color:var(--bad)":""}" aria-label="Previsão de pagamento"${dis}></td>
-    <td><select data-f="status" style="width:112px" aria-label="Status"${dis}>${STATUS.map(([k,t])=>`<option value="${k}"${d.status===k?" selected":""}>${t}</option>`).join("")}</select></td>
-    <td><input type="date" data-f="dataPgto" value="${esc(d.dataPgto||"")}" style="width:124px" aria-label="Data do pagamento"${dis}></td>
-    <td class="n"><input class="n" type="text" inputmode="decimal" data-f="recebido" value="${num(d.recebido)?num(d.recebido).toLocaleString("pt-BR",{minimumFractionDigits:2}):""}" style="width:96px" aria-label="Valor recebido"${dis}></td>
+    <td><input type="date" data-f="prev" value="${esc(d.prev||"")}" style="width:142px${s==="vencido"?";border-color:var(--bad);color:var(--bad)":""}" aria-label="Previsão de pagamento"${dis}></td>
+    <td><select data-f="status" style="width:128px" aria-label="Status"${dis}>${STATUS.map(([k,t])=>`<option value="${k}"${d.status===k?" selected":""}>${t}</option>`).join("")}</select></td>
+    <td><input type="date" data-f="dataPgto" value="${esc(d.dataPgto||"")}" style="width:142px" aria-label="Data do pagamento"${dis}></td>
+    <td class="n"><input class="n" type="text" inputmode="decimal" data-f="recebido" value="${num(d.recebido)?num(d.recebido).toLocaleString("pt-BR",{minimumFractionDigits:2}):""}" style="width:112px" aria-label="Valor recebido"${dis}></td>
     <td class="n" style="white-space:nowrap${dif&&Math.abs(dif)>0.005?`;color:${dif<0?"var(--bad)":"var(--good)"};font-weight:600`:""}">${dif===null?"":brl(dif)}</td>
-    <td><input type="text" data-f="obs" value="${esc(d.obs||"")}" style="width:100%;min-width:90px" aria-label="Observação"${dis}></td></tr>`;
+    <td><input type="text" data-f="obs" value="${esc(d.obs||"")}" style="width:100%;min-width:96px" aria-label="Observação"${dis}></td></tr>`;
 }
 function drawTabela(){
   const tb=$("rc-tab").tBodies[0];
