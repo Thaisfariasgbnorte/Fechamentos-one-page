@@ -99,6 +99,13 @@ troca para o módulo da VWCO (DN 4881 = Imperatriz, DN 4901 = Balsas), calculado
 Os modelos de partida das outras lojas (volume e qualidade de vendas, bônus por veículo, meta trimestral) são exemplos: ajuste à política
 vigente de cada marca. A configuração de cada loja fica salva no navegador.
 
+**Controle de recebimentos** (Tocauto Caminhões e Mitsubishi): abaixo do simulador, uma lista com cada bônus a receber por chassi
+e programa, com previsto, previsão de pagamento, status (aguardando, enviado, em análise, aprovado, pago, recusado, estornado),
+data do pagamento, valor recebido e observação. Mostra previsto, recebido, a receber, vencido e o a receber por mês.
+"Gerar a partir do faturamento real" cria os bônus que faltam a partir da projeção por chassi. Previsão padrão: Mitsubishi,
+Performance HPE até 30 dias após o fim do mês da venda e Trade-In no fim do mês seguinte; VWCO, usados em 30 dias e o resto no
+fim do mês seguinte. O controle fica salvo no Claude (não no navegador) e só aparece para quem abre a página no claude.ai com acesso.
+
 ## Memória dos fechamentos
 
 Cada mês fechado fica guardado em `fechamentos/AAAA-MM/`: a One Page daquele fechamento (`index.html`,
