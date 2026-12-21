@@ -253,6 +253,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
       <div>Valor de NF<b class="num" id="vw-nf">R$ 0</b></div>
       <div>Bônus via estoque<b class="num" id="vw-pctnf">0%</b></div>
     </div>
+    <div class="row" id="vw-pordn"></div>
     <div class="status" id="vw-status"></div>
   </div>
   <div class="bars">
@@ -591,10 +592,12 @@ const nid=()=>"v"+Math.random().toString(36).slice(2,9);
 const PCTS=[["tm","TM %"],["est","Fat. estoque %"],["xhp","Extrapes. %"],["pc","Plano cap. %"],["esp","Ações esp. %"],["perf","Performance %"],["adic","Adic. varejo %"]];
 const MP_CAMPOS=[["tm","Tailor Made (TM) %"],["perf","Performance %"],["est","Ação faturamento via estoque %"],["xhp","Extrapesados (VD) %"],["pc","Plano de Capitalização %"],["esp","Ações especiais de varejo %"],["adic","Adicional de varejo %"],["us1","Usados: qualquer caminhão %"],["us2","Usados: cavalo mecânico %"]];
 const NIVEIS=["Diamante","Ouro","Prata"];
+const NOMES={"4881":"Imperatriz","4901":"Balsas"};
+const lbl=dn=>{const d=st.dns.find(x=>x.dn===String(dn));const n=(d&&d.nome)||NOMES[dn];return "DN "+dn+(n?" · "+n:"");};
 const OUTRAS=[["vd","Venda direta (comissão sobre a NF de venda)",5],["loc0","LM Truck Rental: contrato de 0 km",5],["locSn","LM Truck Rental: contrato de seminovo",3],["cons","Consórcio Maggi (valor das cotas)",1],["segN","Seguro novo (comissão da corretora)",30],["segR","Seguro renovação (comissão da corretora)",20],["lic","Licitação pública (valor da NF)",10]];
 
 function exemplo(){
-  const dn=(n)=>({dn:n,perfOk:true,obj:9,ret:6,lider:true,estr:80.4,estrMin:80,npsObj:92.58,nps:80,cemObj:88,cem:94,gig:0,cap:100});
+  const dn=(n)=>({dn:n,nome:NOMES[n]||"",perfOk:true,obj:9,ret:6,lider:true,estr:80.4,estrMin:80,npsObj:92.58,nps:80,cemObj:88,cem:94,gig:0,cap:100});
   const v=(dn,chassi,modelo,familia,nf,tm,est,pc,perf,adic,usTipo,usValor,eq)=>({id:nid(),dn,chassi,modelo,familia,xh:/meteor/i.test(familia),nf,tsa:true,tm,est,xhp:0,pc,esp:0,perf,adic,usTipo,usValor,eq});
   return {
     mes:"Projeção 2026",
@@ -661,7 +664,7 @@ function drawMP(){
 }
 function drawDNs(){
   $("vw-dns").innerHTML=st.dns.map((d,i)=>`<div data-dn="${i}" style="border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px">
-    <div class="bar-h"><h3 style="font-size:18px">DN ${esc(d.dn)}</h3><span data-o="pcs" class="pill"></span></div>
+    <div class="bar-h"><h3 style="font-size:18px">${esc(lbl(d.dn))}</h3><span data-o="pcs" class="pill"></span></div>
     <label class="chk"><input type="checkbox" data-d="perfOk"${d.perfOk?" checked":""}> Atingiu o objetivo de retirada do mês anterior (libera o Performance)</label>
     <div class="small" style="font-weight:700">Plano de Capitalização <span class="muted" data-o="pts" style="font-weight:500"></span></div>
     <div class="grid-base" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
@@ -682,9 +685,9 @@ function drawDNs(){
     </div></div>`).join("");
 }
 function drawVeic(){
-  const dnOpts=v=>st.dns.map(d=>`<option${String(v.dn)===d.dn?" selected":""}>${esc(d.dn)}</option>`).join("");
+  const dnOpts=v=>st.dns.map(d=>`<option value="${esc(d.dn)}"${String(v.dn)===d.dn?" selected":""}>${esc(lbl(d.dn))}</option>`).join("");
   $("vw-veic").tBodies[0].innerHTML=st.veic.map(v=>`<tr data-id="${v.id}">
-    <td><select data-k="dn" aria-label="DN" style="width:90px">${dnOpts(v)}</select></td>
+    <td><select data-k="dn" aria-label="DN" style="width:150px">${dnOpts(v)}</select></td>
     <td>${inp("chassi",v.chassi,"",205,'aria-label="Chassi"')}</td>
     <td style="white-space:nowrap">${inp("modelo",v.modelo,"",96,'aria-label="Modelo"')} ${inp("familia",v.familia,"",130,'aria-label="Família"')}</td>
     <td style="text-align:center"><input type="checkbox" data-k="xh"${v.xh?" checked":""} aria-label="Extra heavy" style="width:20px;height:20px;min-height:0"></td>
@@ -710,12 +713,13 @@ function update(){
   $("vw-tot").textContent=brl0(r.total);$("vw-tot2").textContent=brl(r.total);
   $("vw-n").textContent=st.veic.length;$("vw-nf").textContent=brl0(r.nfTot);
   const viaEst=r.prog.tm+r.prog.est+r.prog.xhp+r.prog.pc+r.prog.esp+r.prog.perf+r.prog.adic;
+  $("vw-pordn").innerHTML=st.dns.map(d=>{const ls=r.linhas.filter(l=>String(l.v.dn)===d.dn);return `<div>${esc(lbl(d.dn))} · ${ls.length} veíc.<b class="num">${brl0(ls.reduce((a,l)=>a+l.r.total,0))}</b></div>`;}).join("");
   $("vw-pctnf").textContent=r.nfTot?nf(viaEst/r.nfTot*100,2)+"%":"–";
   const falhas=[];
   for(const d of st.dns){const c=r.conds[d.dn];
-    if(!d.perfOk)falhas.push(`DN ${d.dn} sem Performance`);
-    if(!c.pcOk)falhas.push(`DN ${d.dn} abaixo de ${nf(st.pcMin,0)} pontos no Plano de Capitalização`);
-    if(st.incGig&&c.elim)falhas.push(`DN ${d.dn} eliminado na Gigantes (capacitação < 80%)`);}
+    if(!d.perfOk)falhas.push(`${lbl(d.dn)} sem Performance`);
+    if(!c.pcOk)falhas.push(`${lbl(d.dn)} abaixo de ${nf(st.pcMin,0)} pontos no Plano de Capitalização`);
+    if(st.incGig&&c.elim)falhas.push(`${lbl(d.dn)} eliminado na Gigantes (capacitação < 80%)`);}
   if(r.perda.tsaN)falhas.push(`${r.perda.tsaN} chassi(s) sem baixa do TSA-1 em 48h`);
   const s=$("vw-status");
   s.className="status "+(falhas.length?"warn":"ok");
@@ -739,14 +743,14 @@ function update(){
 
   const it=[];
   if(r.perda.tsa>0)it.push([r.perda.tsa,"Baixar o TSA-1 em até 48h",`${r.perda.tsaN} chassi(s) perdem TM e Performance sem a baixa no prazo`]);
-  for(const [dn,v] of Object.entries(r.perda.pc))if(v>0){const c=r.conds[dn];it.push([v,`DN ${dn}: chegar a ${nf(st.pcMin,0)} pontos no Plano de Capitalização`,`Hoje ${nf(c.pts,0)} pontos. Falta ${[c.pPerf?"":"Performance (800)",c.pEstr?"":"Estrutura (600)",c.pAt?"":"Atendimento (600)"].filter(Boolean).join(" ou ")}`]);}
-  for(const [dn,v] of Object.entries(r.perda.perf))if(v>0)it.push([v,`DN ${dn}: atingir o objetivo de retirada`,"O Performance dos chassis deste DN depende do objetivo do mês anterior"]);
+  for(const [dn,v] of Object.entries(r.perda.pc))if(v>0){const c=r.conds[dn];it.push([v,`${lbl(dn)}: chegar a ${nf(st.pcMin,0)} pontos no Plano de Capitalização`,`Hoje ${nf(c.pts,0)} pontos. Falta ${[c.pPerf?"":"Performance (800)",c.pEstr?"":"Estrutura (600)",c.pAt?"":"Atendimento (600)"].filter(Boolean).join(" ou ")}`]);}
+  for(const [dn,v] of Object.entries(r.perda.perf))if(v>0)it.push([v,`${lbl(dn)}: atingir o objetivo de retirada`,"O Performance dos chassis deste DN depende do objetivo do mês anterior"]);
   if(st.incGig)for(const d of st.dns){const c=r.conds[d.dn];const vs=st.veic.filter(v=>String(v.dn)===d.dn);if(!vs.length)continue;
-    if(c.elim){const ganho=vs.reduce((a,v)=>a+(v.xh?st.gig.xh:st.gig.dem)[2],0);it.push([ganho,`DN ${d.dn}: subir a capacitação para 80%`,"Abaixo de 80% a Campanha Gigantes é eliminada; o valor considera o nível Prata"]);continue;}
+    if(c.elim){const ganho=vs.reduce((a,v)=>a+(v.xh?st.gig.xh:st.gig.dem)[2],0);it.push([ganho,`${lbl(d.dn)}: subir a capacitação para 80%`,"Abaixo de 80% a Campanha Gigantes é eliminada; o valor considera o nível Prata"]);continue;}
     if(c.nivel===0)continue;
     const alvo=c.nivel<0?2:c.nivel-1,lim=[90,75,60][alvo];
     const ganho=vs.reduce((a,v)=>{const t=v.xh?st.gig.xh:st.gig.dem;return a+t[alvo]-(c.nivel<0?0:t[c.nivel]);},0);
-    it.push([ganho,`DN ${d.dn}: subir para ${NIVEIS[alvo]} na Campanha Gigantes`,`Chegar a ${nf(Math.ceil(lim*3),0)} pontos (hoje ${nf(d.gig,0)} de 300) · ${vs.length} veículo(s) no simulador`]);}
+    it.push([ganho,`${lbl(d.dn)}: subir para ${NIVEIS[alvo]} na Campanha Gigantes`,`Chegar a ${nf(Math.ceil(lim*3),0)} pontos (hoje ${nf(d.gig,0)} de 300) · ${vs.length} veículo(s) no simulador`]);}
   it.sort((a,b)=>b[0]-a[0]);
   $("vw-risco").innerHTML=it.length?it.map(([v,t,d])=>`<li><b>${esc(t)}</b><span class="ganho">+${brl0(v)}</span><span class="small muted">${esc(d)}</span></li>`).join("")
     :'<li><b>Nada em risco</b><span class="small muted">Todas as condições estão atendidas e os DNs já estão no nível Diamante ou a Gigantes está fora da projeção.</span></li>';
@@ -805,7 +809,7 @@ $("vw-imp-add").addEventListener("click",()=>importar(false));
 $("vw-copiar").addEventListener("click",async()=>{const r=last;
   const lin=[`Bônus Tocauto Caminhões (VWCO)${st.mes?" · "+st.mes:""}`,`${st.veic.length} chassis · NF ${brl(r.nfTot)}`,
     ...[["Tailor Made",r.prog.tm],["Performance",r.prog.perf],["Faturamento via estoque",r.prog.est],["Plano de Capitalização",r.prog.pc],["Extrapesados",r.prog.xhp],["Ações especiais de varejo",r.prog.esp],["Adicional de varejo",r.prog.adic],["Usados",r.prog.us],["Equalização",r.prog.eq],["Campanha Gigantes",r.prog.gig],["Outras receitas comerciais",r.outTot]].filter(x=>x[1]>0.005).map(([n,v])=>`- ${n}: ${brl(v)}`),
-    ...st.dns.map(d=>{const c=r.conds[d.dn];return `DN ${d.dn}: Plano de Capitalização ${nf(c.pts,0)} pts (${c.pcOk?"recebe":"não recebe"}) · Performance ${d.perfOk?"liberado":"bloqueado"} · Gigantes ${c.elim?"eliminado":c.nivel>=0?NIVEIS[c.nivel]:"sem premiação"}`;}),
+    ...st.dns.map(d=>{const c=r.conds[d.dn];return `${lbl(d.dn)}: Plano de Capitalização ${nf(c.pts,0)} pts (${c.pcOk?"recebe":"não recebe"}) · Performance ${d.perfOk?"liberado":"bloqueado"} · Gigantes ${c.elim?"eliminado":c.nivel>=0?NIVEIS[c.nivel]:"sem premiação"}`;}),
     `Total projetado: ${brl(r.total)}`];
   try{await navigator.clipboard.writeText(lin.join("\n"));toast("Resumo copiado");}catch(e){toast("Não foi possível copiar neste navegador");}});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800);}

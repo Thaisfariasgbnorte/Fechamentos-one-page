@@ -73,7 +73,7 @@ que a montadora paga sobre a venda de veículos:
   de cada critério e quanto isso vale) e **cenários salvos** para comparar; "Copiar resumo" gera o texto da simulação.
 
 **Tocauto Caminhões (Volkswagen Caminhões e Ônibus)**: escolhendo Tocauto Caminhões Balsas ou Imperatriz, a página
-troca para o módulo da VWCO, calculado chassi a chassi sobre o valor da NF de custo:
+troca para o módulo da VWCO (DN 4881 = Imperatriz, DN 4901 = Balsas), calculado chassi a chassi sobre o valor da NF de custo:
 - % da circular do mês (MP): Tailor Made, Performance, ação de faturamento via estoque, extrapesados, Plano de
   Capitalização, ações especiais e adicional de varejo; bônus de usados (10% caminhão, 20% cavalo mecânico) sobre o
   valor do usado; equalização em R$.
