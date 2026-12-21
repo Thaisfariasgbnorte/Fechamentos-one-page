@@ -80,6 +80,10 @@ troca para o módulo da VWCO (DN 4881 = Imperatriz, DN 4901 = Balsas), calculado
 - Condições por DN: TM e Performance exigem baixa do TSA-1 em até 48h; Performance só com o objetivo de retirada do
   mês anterior; Plano de Capitalização com 1.200 de 2.000 pontos (Performance 800, Estrutura 600, Atendimento 600);
   Campanha Gigantes por % dos 300 pontos (diamante, ouro, prata), eliminada com capacitação abaixo de 80%.
+- **Simular por modelo** (aba inicial): escolha DN, modelo do catálogo, quantidade, tipo de venda (varejo via estoque,
+  licitação ou venda direta), se foi programado no TM e o usado na troca; os % da circular e as condições do DN
+  calculam o bônus por veículo e o total. O catálogo de modelos (preço de NF, extra heavy, caminhão ou ônibus) é editável.
+  **Projeção real por chassi** é a tabela chassi a chassi, com os % de cada um.
 - Outras receitas comerciais (venda direta, LM Truck Rental, Consórcio Maggi, seguro, licitação) e "onde tem bônus em
   risco". Os chassis podem ser colados da planilha "Projeção de receita bônus via estoque".
 

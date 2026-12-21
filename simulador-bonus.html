@@ -19,6 +19,13 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 #gen,#vw{width:100%;margin:0}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:8px;width:max-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button{min-width:38px;padding:4px 0}
+.qty input{width:48px;text-align:center;padding:8px 4px}
+#vw-stab td{padding:6px 4px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);overflow-x:clip;padding:20px max(16px,env(safe-area-inset-left,0px)) 48px}
 .wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
@@ -262,24 +269,38 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
   </div>
 </div>
 
-<section>
-  <div class="shead"><h2>Política do mês (circular MP)</h2>
-    <label style="min-width:200px">Mês de referência<input id="vw-mes" type="text"></label>
+<div class="tabs" role="tablist" aria-label="Modo do simulador">
+  <button role="tab" id="vw-tab-sim" data-aba="sim">Simular por modelo</button>
+  <button role="tab" id="vw-tab-real" data-aba="real">Projeção real por chassi</button>
+</div>
+
+<section id="vw-sim">
+  <div class="shead">
+    <h2>Monte a venda</h2>
+    <div class="btns"><button class="pri" id="vw-sadd">+ Modelo</button><button class="ghost" id="vw-slimpar">Limpar</button></div>
   </div>
-  <div class="grid-base" id="vw-mp"></div>
-  <p class="small muted" style="margin:0">Percentuais sobre o valor da NF de custo (compra ao estoque). Ao lançar um chassi novo, ele recebe esses percentuais; depois cada chassi pode ser ajustado na tabela. Usados: % sobre o valor do usado na NF de entrada, limitado à FIPE.</p>
+  <p class="small muted" style="margin:0">Escolha o modelo, a quantidade e como foi a venda: as regras da circular e as condições do DN calculam o bônus sozinhas. Os percentuais vêm da “Política do mês” e as condições de cada DN ficam mais abaixo.</p>
+  <div class="scroll">
+    <table id="vw-stab">
+      <thead><tr><th>DN</th><th>Modelo</th><th class="n">Qtd.</th><th>Tipo de venda</th><th title="Programado na janela mensal do Tailor Made (a simulação considera o TSA-1 baixado em até 48h)">TM</th><th>Usado na troca</th><th class="n">Valor do usado</th><th class="n">Bônus por veículo</th><th class="n">Bônus total</th><th></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="2">Total</td><td class="n" id="vw-sq"></td><td colspan="5"></td><td class="n" id="vw-stot"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <details>
+    <summary style="cursor:pointer;font-weight:600;min-height:32px">Catálogo de modelos (preço de NF de cada modelo)</summary>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <div class="scroll"><table id="vw-cat">
+        <thead><tr><th>Código</th><th>Família / descrição</th><th class="n">Valor NF (R$)</th><th title="Extra Heavy: muda o valor da Campanha Gigantes e recebe o bônus de extrapesados">Extra heavy</th><th>Linha</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="btns"><button class="ghost" id="vw-cadd">+ Modelo no catálogo</button></div>
+      <span class="small muted">Os preços iniciais são os valores de NF da planilha de projeção. Atualize com a tabela vigente e cadastre os outros modelos da linha.</span>
+    </div>
+  </details>
 </section>
 
-<section>
-  <div class="shead"><h2>Condições de cada DN</h2><span class="small muted">Decidem se o Performance, o Plano de Capitalização e a Campanha Gigantes pagam</span></div>
-  <div class="two" id="vw-dns" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px"></div>
-  <div class="grid-base">
-    <label>Pontos mínimos do Plano de Capitalização<input id="vw-pcMin" class="n" type="text" inputmode="decimal"></label>
-    <label class="chk"><input id="vw-incGig" type="checkbox"> Incluir projeção da Campanha Gigantes (R$ por veículo)</label>
-  </div>
-</section>
-
-<section>
+<section id="vw-real">
   <div class="shead">
     <h2>Chassis faturados ao estoque</h2>
     <div class="btns"><button class="ghost" id="vw-add">+ Chassi</button><button class="ghost" id="vw-reaplicar">Aplicar % da MP a todos</button></div>
@@ -306,6 +327,23 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
   </details>
 </section>
 
+<section>
+  <div class="shead"><h2>Política do mês (circular MP)</h2>
+    <label style="min-width:200px">Mês de referência<input id="vw-mes" type="text"></label>
+  </div>
+  <div class="grid-base" id="vw-mp"></div>
+  <p class="small muted" style="margin:0">Percentuais sobre o valor da NF de custo (compra ao estoque). Ao lançar um chassi novo, ele recebe esses percentuais; depois cada chassi pode ser ajustado na tabela. Usados: % sobre o valor do usado na NF de entrada, limitado à FIPE.</p>
+</section>
+
+<section>
+  <div class="shead"><h2>Condições de cada DN</h2><span class="small muted">Decidem se o Performance, o Plano de Capitalização e a Campanha Gigantes pagam</span></div>
+  <div class="two" id="vw-dns" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px"></div>
+  <div class="grid-base">
+    <label>Pontos mínimos do Plano de Capitalização<input id="vw-pcMin" class="n" type="text" inputmode="decimal"></label>
+    <label class="chk"><input id="vw-incGig" type="checkbox"> Incluir projeção da Campanha Gigantes (R$ por veículo)</label>
+  </div>
+</section>
+
 <div class="two">
   <section>
     <div class="shead"><h2>Outras receitas comerciais</h2><span class="small muted">Por demanda</span></div>
@@ -323,7 +361,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
 
 <div class="btns"><button class="ghost" id="vw-copiar">Copiar resumo</button><button class="ghost" id="vw-reset">Voltar ao exemplo inicial</button></div>
 
-<p class="note">Regras do mapeamento de receitas da Tocauto (VWCO): TM e Performance exigem baixa do TSA-1 em até 48h (cancelamento do TSA-1 estorna o bônus); Performance só para o DN que atingiu o objetivo de retirada do mês anterior; Plano de Capitalização (1,5%) com no mínimo 1.200 pontos (Performance 800, Estrutura 600, Atendimento 600); Campanha Gigantes por % dos 300 pontos (diamante ≥ 90%, ouro 75–89%, prata 60–74%), eliminada com capacitação abaixo de 80%, depositada no Plano de Capitalização. Os chassis de exemplo vêm da planilha de projeção; as condições dos DNs usam o relatório do Plano de Capitalização de maio/2026 como exemplo. Os percentuais mudam a cada circular: confira a MP do mês.</p>
+<p class="note">Regras do mapeamento de receitas da Tocauto (VWCO): TM e Performance exigem baixa do TSA-1 em até 48h (cancelamento do TSA-1 estorna o bônus); Performance só para o DN que atingiu o objetivo de retirada do mês anterior; Plano de Capitalização (1,5%) com no mínimo 1.200 pontos (Performance 800, Estrutura 600, Atendimento 600); Campanha Gigantes por % dos 300 pontos (diamante ≥ 90%, ouro 75–89%, prata 60–74%), eliminada com capacitação abaixo de 80%, depositada no Plano de Capitalização. Na simulação por modelo, todos os veículos consideram o TSA-1 baixado em até 48h; licitação soma o bônus de licitação ao Plano de Capitalização e à Gigantes, e venda direta paga só a comissão. O usado de R$ 350.000 da simulação é ilustrativo. Os chassis da projeção vêm da planilha; as condições dos DNs usam o relatório do Plano de Capitalização de maio/2026 como exemplo. Os percentuais mudam a cada circular: confira a MP do mês.</p>
 </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -590,7 +628,7 @@ function parse(s){
 }
 const nid=()=>"v"+Math.random().toString(36).slice(2,9);
 const PCTS=[["tm","TM %"],["est","Fat. estoque %"],["xhp","Extrapes. %"],["pc","Plano cap. %"],["esp","Ações esp. %"],["perf","Performance %"],["adic","Adic. varejo %"]];
-const MP_CAMPOS=[["tm","Tailor Made (TM) %"],["perf","Performance %"],["est","Ação faturamento via estoque %"],["xhp","Extrapesados (VD) %"],["pc","Plano de Capitalização %"],["esp","Ações especiais de varejo %"],["adic","Adicional de varejo %"],["us1","Usados: qualquer caminhão %"],["us2","Usados: cavalo mecânico %"]];
+const MP_CAMPOS=[["vd","Venda direta: comissão %"],["lic","Licitação: caminhões %"],["licOn","Licitação: ônibus %"],["tm","Tailor Made (TM) %"],["perf","Performance %"],["est","Ação faturamento via estoque %"],["xhp","Extrapesados (VD) %"],["pc","Plano de Capitalização %"],["esp","Ações especiais de varejo %"],["adic","Adicional de varejo %"],["us1","Usados: qualquer caminhão %"],["us2","Usados: cavalo mecânico %"]];
 const NIVEIS=["Diamante","Ouro","Prata"];
 const NOMES={"4881":"Imperatriz","4901":"Balsas"};
 const lbl=dn=>{const d=st.dns.find(x=>x.dn===String(dn));const n=(d&&d.nome)||NOMES[dn];return "DN "+dn+(n?" · "+n:"");};
@@ -601,7 +639,9 @@ function exemplo(){
   const v=(dn,chassi,modelo,familia,nf,tm,est,pc,perf,adic,usTipo,usValor,eq)=>({id:nid(),dn,chassi,modelo,familia,xh:/meteor/i.test(familia),nf,tsa:true,tm,est,xhp:0,pc,esp:0,perf,adic,usTipo,usValor,eq});
   return {
     mes:"Projeção 2026",
-    mp:{tm:3,perf:3,est:2,xhp:0,pc:1.5,esp:0,adic:0,us1:10,us2:20},
+    mp:{tm:3,perf:3,est:2,xhp:0,pc:1.5,esp:0,adic:0,us1:10,us2:20,vd:5,lic:10,licOn:20},
+    aba:"sim",
+    cat:[["14180","Delivery 14.180",390941.9,false,"cam"],["11180","Delivery 11.180",366367.83,false,"cam"],["EXPRESS","Delivery Express DRF",261847.5,false,"cam"],["18210","Constellation 18.210",427524,false,"cam"],["27260","Constellation 27.260",585682.98,false,"cam"],["29530","Meteor 29.530",723714,true,"cam"]].map(([cod,nome,nf,xh,linha])=>({id:nid(),cod,nome,nf,xh,linha})),
     dns:[dn("4881"),dn("4901")],
     pcMin:1200,incGig:true,
     gig:{xh:[3500,2000,1000],dem:[1500,1000,500]},
@@ -615,8 +655,23 @@ function exemplo(){
     outras:Object.fromEntries(OUTRAS.flatMap(([k,,p])=>[[k,0],[k+"Pct",p]]))
   };
 }
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.veic)return d;}catch(e){}return exemplo();}
-let st=window.claude?.hot?.data?.vw||load();
+function simExemplo(cat){
+  const c=cod=>cat.find(x=>x.cod===cod)?.id||cat[0]?.id;
+  return [{id:nid(),dn:"4881",mod:c("14180"),q:2,tipo:"est",tm:true,usTipo:0,usValor:0},
+    {id:nid(),dn:"4881",mod:c("29530"),q:1,tipo:"est",tm:true,usTipo:2,usValor:350000},
+    {id:nid(),dn:"4901",mod:c("27260"),q:1,tipo:"est",tm:false,usTipo:0,usValor:0},
+    {id:nid(),dn:"4901",mod:c("11180"),q:1,tipo:"vd",tm:false,usTipo:0,usValor:0}];
+}
+function completar(d){
+  const e=exemplo();
+  d.mp={...e.mp,...d.mp};
+  if(!d.cat)d.cat=e.cat;
+  if(!d.sim)d.sim=simExemplo(d.cat);
+  if(!d.aba)d.aba="sim";
+  return d;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.veic)return completar(d);}catch(e){}return completar(exemplo());}
+let st=completar(window.claude?.hot?.data?.vw||load());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 
 /* ---------- cálculo ---------- */
@@ -631,28 +686,44 @@ function condDN(d){
   const nivel=elim?-1:gPct>=90?0:gPct>=75?1:gPct>=60?2:-1;
   return {volPct,pPerf,pEstr,pAt,pts,pcOk:pts>=st.pcMin,gPct,elim,nivel};
 }
+/* itens de cálculo: na simulação cada linha vira um veículo com os % da MP; na projeção, o chassi como foi lançado */
+function itens(){
+  if(st.aba==="real")return st.veic.map(v=>({id:v.id,q:1,tipo:"est",v}));
+  return st.sim.map(s=>{const m=st.cat.find(x=>x.id===s.mod)||{nf:0,xh:false,linha:"cam"};const mp=st.mp;
+    return {id:s.id,q:Math.max(0,s.q||0),tipo:s.tipo,linha:m.linha,v:{dn:s.dn,nf:m.nf||0,xh:!!m.xh,tsa:true,tmOn:!!s.tm,tm:s.tm?mp.tm:0,est:mp.est,xhp:m.xh?mp.xhp:0,pc:mp.pc,esp:mp.esp,perf:mp.perf,adic:mp.adic,usTipo:s.usTipo,usValor:s.usValor,eq:0}};});
+}
 function calc(){
   const conds=Object.fromEntries(st.dns.map(d=>[d.dn,condDN(d)]));
-  const prog={tm:0,est:0,xhp:0,pc:0,esp:0,perf:0,adic:0,us:0,eq:0,gig:0};
+  const prog={tm:0,est:0,xhp:0,pc:0,esp:0,perf:0,adic:0,us:0,eq:0,gig:0,vd:0,lic:0};
   const perda={tsa:0,tsaN:0,perf:{},pc:{}};
-  const linhas=st.veic.map(v=>{
+  const linhas=itens().map(({id,q,tipo,linha,v})=>{
     const d=st.dns.find(x=>x.dn===String(v.dn)),c=conds[String(v.dn)];
     const b=k=>v.nf*(v[k]||0)/100;
-    const r={tm:v.tsa?b("tm"):0,est:b("est"),xhp:b("xhp"),pc:c&&!c.pcOk?0:b("pc"),esp:b("esp"),perf:v.tsa&&(!d||d.perfOk)?b("perf"):0,adic:b("adic"),
-      us:v.usTipo?v.usValor*(v.usTipo===2?st.mp.us2:st.mp.us1)/100:0,eq:v.eq||0,gig:0};
-    if(st.incGig&&c&&c.nivel>=0)r.gig=(v.xh?st.gig.xh:st.gig.dem)[c.nivel];
-    if(!v.tsa){perda.tsa+=b("tm")+(d&&!d.perfOk?0:b("perf"));perda.tsaN++;}
-    if(d&&!d.perfOk&&v.tsa)perda.perf[d.dn]=(perda.perf[d.dn]||0)+b("perf");
-    if(c&&!c.pcOk)perda.pc[d.dn]=(perda.pc[d.dn]||0)+b("pc");
-    for(const k in prog)prog[k]+=r[k];
-    r.total=Object.values(r).reduce((a,x)=>a+x,0);
-    return {v,r};
+    const z={tm:0,est:0,xhp:0,pc:0,esp:0,perf:0,adic:0,us:0,eq:0,gig:0,vd:0,lic:0};
+    let r;
+    if(tipo==="vd")r={...z,vd:v.nf*st.mp.vd/100};
+    else{
+      const gig=st.incGig&&c&&c.nivel>=0?(v.xh?st.gig.xh:st.gig.dem)[c.nivel]:0;
+      const pc=c&&!c.pcOk?0:b("pc");
+      if(tipo==="lic")r={...z,lic:v.nf*(linha==="oni"?st.mp.licOn:st.mp.lic)/100,pc,gig};
+      else{
+        r={...z,tm:v.tsa?b("tm"):0,est:b("est"),xhp:b("xhp"),pc,esp:b("esp"),perf:v.tsa&&(!d||d.perfOk)?b("perf"):0,adic:b("adic"),
+          us:v.usTipo?v.usValor*(v.usTipo===2?st.mp.us2:st.mp.us1)/100:0,eq:v.eq||0,gig};
+        if(st.aba==="real"&&!v.tsa){perda.tsa+=q*(b("tm")+(d&&!d.perfOk?0:b("perf")));perda.tsaN+=q;}
+        if(d&&!d.perfOk&&v.tsa)perda.perf[d.dn]=(perda.perf[d.dn]||0)+q*b("perf");
+      }
+      if(c&&!c.pcOk)perda.pc[d.dn]=(perda.pc[d.dn]||0)+q*b("pc");
+    }
+    const un=Object.values(r).reduce((a,x)=>a+x,0);
+    for(const k in prog)prog[k]+=r[k]*q;
+    return {id,q,tipo,v,r:{...r,total:un*q},un,gigElig:tipo!=="vd"};
   });
   const out=OUTRAS.map(([k,nome])=>({k,nome,val:(st.outras[k]||0)*(st.outras[k+"Pct"]||0)/100}));
   const outTot=out.reduce((a,x)=>a+x.val,0);
   const bonus=linhas.reduce((a,l)=>a+l.r.total,0);
-  const nfTot=st.veic.reduce((a,v)=>a+(v.nf||0),0);
-  return {conds,prog,perda,linhas,out,outTot,bonus,total:bonus+outTot,nfTot};
+  const nfTot=linhas.reduce((a,l)=>a+(l.v.nf||0)*l.q,0);
+  const qtd=linhas.reduce((a,l)=>a+l.q,0);
+  return {conds,prog,perda,linhas,out,outTot,bonus,total:bonus+outTot,nfTot,qtd};
 }
 
 /* ---------- desenho ---------- */
@@ -709,11 +780,11 @@ function drawOutras(){
 let last=null;
 function update(){
   const r=calc();last=r;
-  $("vw-lbl").textContent="Receita de bônus projetada · Tocauto Caminhões (VWCO)"+(st.mes?" · "+st.mes:"");
+  $("vw-lbl").textContent=(st.aba==="sim"?"Bônus simulado":"Receita de bônus projetada")+" · Tocauto Caminhões (VWCO)"+(st.mes?" · "+st.mes:"");
   $("vw-tot").textContent=brl0(r.total);$("vw-tot2").textContent=brl(r.total);
-  $("vw-n").textContent=st.veic.length;$("vw-nf").textContent=brl0(r.nfTot);
+  $("vw-n").textContent=nf(r.qtd,0);$("vw-nf").textContent=brl0(r.nfTot);
   const viaEst=r.prog.tm+r.prog.est+r.prog.xhp+r.prog.pc+r.prog.esp+r.prog.perf+r.prog.adic;
-  $("vw-pordn").innerHTML=st.dns.map(d=>{const ls=r.linhas.filter(l=>String(l.v.dn)===d.dn);return `<div>${esc(lbl(d.dn))} · ${ls.length} veíc.<b class="num">${brl0(ls.reduce((a,l)=>a+l.r.total,0))}</b></div>`;}).join("");
+  $("vw-pordn").innerHTML=st.dns.map(d=>{const ls=r.linhas.filter(l=>String(l.v.dn)===d.dn);return `<div>${esc(lbl(d.dn))} · ${nf(ls.reduce((a,l)=>a+l.q,0),0)} veíc.<b class="num">${brl0(ls.reduce((a,l)=>a+l.r.total,0))}</b></div>`;}).join("");
   $("vw-pctnf").textContent=r.nfTot?nf(viaEst/r.nfTot*100,2)+"%":"–";
   const falhas=[];
   for(const d of st.dns){const c=r.conds[d.dn];
@@ -725,7 +796,7 @@ function update(){
   s.className="status "+(falhas.length?"warn":"ok");
   s.textContent=falhas.length?falhas.join(" · "):"Todas as condições atendidas: TM, Performance e Plano de Capitalização pagam em todos os chassis.";
 
-  const bars=[["Tailor Made",r.prog.tm],["Performance",r.prog.perf],["Ação faturamento via estoque",r.prog.est],["Plano de Capitalização",r.prog.pc],["Extrapesados",r.prog.xhp],["Ações especiais de varejo",r.prog.esp],["Adicional de varejo",r.prog.adic],["Usados",r.prog.us],["Equalização",r.prog.eq],["Campanha Gigantes",r.prog.gig],["Outras receitas comerciais",r.outTot]].filter(x=>x[1]>0.005);
+  const bars=[["Tailor Made",r.prog.tm],["Performance",r.prog.perf],["Ação faturamento via estoque",r.prog.est],["Plano de Capitalização",r.prog.pc],["Extrapesados",r.prog.xhp],["Ações especiais de varejo",r.prog.esp],["Adicional de varejo",r.prog.adic],["Usados",r.prog.us],["Equalização",r.prog.eq],["Campanha Gigantes",r.prog.gig],["Comissão de venda direta",r.prog.vd],["Bônus de licitação",r.prog.lic],["Outras receitas comerciais",r.outTot]].filter(x=>x[1]>0.005);
   const mx=Math.max(...bars.map(x=>x[1]),1);
   $("vw-bars").innerHTML=bars.map(([n,v])=>`<div><div class="bar-h small"><span>${n}</span><b class="num">${brl(v)}</b></div><div class="track" style="height:10px"><div class="fill" style="width:${v/mx*100}%;background:var(--ink)"></div></div></div>`).join("")||'<span class="muted small">Sem receita lançada.</span>';
 
@@ -734,29 +805,65 @@ function update(){
     el.querySelector('[data-o="pts"]').textContent=`· ${nf(c.pts,0)} pontos (Performance ${c.pPerf} · Estrutura ${c.pEstr} · Atendimento ${c.pAt}); volume ${nf(c.volPct,1)}% do objetivo`;
     el.querySelector('[data-o="gig"]').textContent=c.elim?"· eliminado: capacitação abaixo de 80%":`· ${nf(c.gPct,1)}% dos pontos → ${c.nivel>=0?NIVEIS[c.nivel]+` (R$ ${nf(st.gig.xh[c.nivel],0)} extra heavy / R$ ${nf(st.gig.dem[c.nivel],0)} demais por veículo)`:"Bronze, sem premiação"}`;}
 
-  for(const l of r.linhas){const tr=$("vw-veic").querySelector(`tr[data-id="${l.v.id}"]`);if(!tr)continue;
+  for(const l of r.linhas){if(st.aba!=="sim")break;const tr=$("vw-stab").querySelector(`tr[data-id="${l.id}"]`);if(!tr)continue;
+    const parts=[["TM",l.r.tm],["Fat. estoque",l.r.est],["Extrapesados",l.r.xhp],["Plano de Capitalização",l.r.pc],["Ações esp.",l.r.esp],["Performance",l.r.perf],["Adic. varejo",l.r.adic],["Usado",l.r.us],["Gigantes",l.r.gig],["Venda direta",l.r.vd],["Licitação",l.r.lic]].filter(x=>x[1]);
+    tr.querySelector('[data-o="un"]').textContent=brl(l.un);
+    tr.querySelector('[data-o="pnf"]').textContent=l.v.nf?nf(l.un/l.v.nf*100,2)+"% da NF":"";
+    tr.querySelector('[data-o="nfm"]').textContent="NF "+brl0(l.v.nf);
+    const td=tr.querySelector('[data-o="tot"]');td.innerHTML=`<b>${brl(l.r.total)}</b>`;td.title="Por veículo:\n"+parts.map(([n,v])=>`${n}: ${brl(v)}`).join("\n");}
+  if(st.aba==="sim"){$("vw-sq").textContent=nf(r.qtd,0);$("vw-stot").textContent=brl(r.bonus);}
+  for(const l of r.linhas){if(st.aba!=="real")break;const tr=$("vw-veic").querySelector(`tr[data-id="${l.id}"]`);if(!tr)continue;
     const parts=[["TM",l.r.tm],["Fat. estoque",l.r.est],["Extrapes.",l.r.xhp],["Plano cap.",l.r.pc],["Ações esp.",l.r.esp],["Performance",l.r.perf],["Adic. varejo",l.r.adic],["Usado",l.r.us],["Equalização",l.r.eq],["Gigantes",l.r.gig]].filter(x=>x[1]);
     const td=tr.querySelector('[data-o="tot"]');td.innerHTML=`<b>${brl(l.r.total)}</b>`;td.title=parts.map(([n,v])=>`${n}: ${brl(v)}`).join("\n");}
-  $("vw-fnf").textContent=brl(r.nfTot);$("vw-ftot").textContent=brl(r.bonus);
+  if(st.aba==="real"){$("vw-fnf").textContent=brl(r.nfTot);$("vw-ftot").textContent=brl(r.bonus);}
   for(const o of r.out){const td=$("vw-outras").querySelector(`[data-o="${o.k}"]`);if(td)td.textContent=brl(o.val);}
   $("vw-fout").textContent=brl(r.outTot);
 
   const it=[];
   if(r.perda.tsa>0)it.push([r.perda.tsa,"Baixar o TSA-1 em até 48h",`${r.perda.tsaN} chassi(s) perdem TM e Performance sem a baixa no prazo`]);
   for(const [dn,v] of Object.entries(r.perda.pc))if(v>0){const c=r.conds[dn];it.push([v,`${lbl(dn)}: chegar a ${nf(st.pcMin,0)} pontos no Plano de Capitalização`,`Hoje ${nf(c.pts,0)} pontos. Falta ${[c.pPerf?"":"Performance (800)",c.pEstr?"":"Estrutura (600)",c.pAt?"":"Atendimento (600)"].filter(Boolean).join(" ou ")}`]);}
-  for(const [dn,v] of Object.entries(r.perda.perf))if(v>0)it.push([v,`${lbl(dn)}: atingir o objetivo de retirada`,"O Performance dos chassis deste DN depende do objetivo do mês anterior"]);
-  if(st.incGig)for(const d of st.dns){const c=r.conds[d.dn];const vs=st.veic.filter(v=>String(v.dn)===d.dn);if(!vs.length)continue;
-    if(c.elim){const ganho=vs.reduce((a,v)=>a+(v.xh?st.gig.xh:st.gig.dem)[2],0);it.push([ganho,`${lbl(d.dn)}: subir a capacitação para 80%`,"Abaixo de 80% a Campanha Gigantes é eliminada; o valor considera o nível Prata"]);continue;}
+  for(const [dn,v] of Object.entries(r.perda.perf))if(v>0)it.push([v,`${lbl(dn)}: atingir o objetivo de retirada`,"O Performance dos veículos deste DN depende do objetivo do mês anterior"]);
+  if(st.aba==="sim"){const semTM=r.linhas.filter(l=>l.tipo==="est"&&!l.v.tmOn&&l.q>0);const g=semTM.reduce((a,l)=>a+l.q*l.v.nf*st.mp.tm/100,0);
+    if(g>0)it.push([g,"Programar na janela do Tailor Made",`${nf(semTM.reduce((a,l)=>a+l.q,0),0)} veículo(s) da simulação estão fora da programação do TM`]);}
+  if(st.incGig)for(const d of st.dns){const c=r.conds[d.dn];const vs=r.linhas.filter(l=>l.gigElig&&String(l.v.dn)===d.dn&&l.q>0);if(!vs.length)continue;
+    const nv=vs.reduce((a,l)=>a+l.q,0);
+    if(c.elim){const ganho=vs.reduce((a,l)=>a+l.q*(l.v.xh?st.gig.xh:st.gig.dem)[2],0);it.push([ganho,`${lbl(d.dn)}: subir a capacitação para 80%`,"Abaixo de 80% a Campanha Gigantes é eliminada; o valor considera o nível Prata"]);continue;}
     if(c.nivel===0)continue;
     const alvo=c.nivel<0?2:c.nivel-1,lim=[90,75,60][alvo];
-    const ganho=vs.reduce((a,v)=>{const t=v.xh?st.gig.xh:st.gig.dem;return a+t[alvo]-(c.nivel<0?0:t[c.nivel]);},0);
-    it.push([ganho,`${lbl(d.dn)}: subir para ${NIVEIS[alvo]} na Campanha Gigantes`,`Chegar a ${nf(Math.ceil(lim*3),0)} pontos (hoje ${nf(d.gig,0)} de 300) · ${vs.length} veículo(s) no simulador`]);}
+    const ganho=vs.reduce((a,l)=>{const t=l.v.xh?st.gig.xh:st.gig.dem;return a+l.q*(t[alvo]-(c.nivel<0?0:t[c.nivel]));},0);
+    it.push([ganho,`${lbl(d.dn)}: subir para ${NIVEIS[alvo]} na Campanha Gigantes`,`Chegar a ${nf(Math.ceil(lim*3),0)} pontos (hoje ${nf(d.gig,0)} de 300) · ${nf(nv,0)} veículo(s) no simulador`]);}
   it.sort((a,b)=>b[0]-a[0]);
   $("vw-risco").innerHTML=it.length?it.map(([v,t,d])=>`<li><b>${esc(t)}</b><span class="ganho">+${brl0(v)}</span><span class="small muted">${esc(d)}</span></li>`).join("")
     :'<li><b>Nada em risco</b><span class="small muted">Todas as condições estão atendidas e os DNs já estão no nível Diamante ou a Gigantes está fora da projeção.</span></li>';
   save();
 }
-function draw(){drawMP();drawDNs();drawVeic();drawOutras();update();}
+const dnSel=dn=>st.dns.map(d=>`<option value="${esc(d.dn)}"${String(dn)===d.dn?" selected":""}>${esc(lbl(d.dn))}</option>`).join("");
+function drawSim(){
+  $("vw-stab").tBodies[0].innerHTML=st.sim.map(x=>`<tr data-id="${x.id}">
+    <td><select data-s="dn" aria-label="DN" style="width:128px">${st.dns.map(d=>`<option value="${esc(d.dn)}"${String(x.dn)===d.dn?" selected":""}>${esc((d.nome||NOMES[d.dn]||"DN "+d.dn))}</option>`).join("")}</select></td>
+    <td><select data-s="mod" aria-label="Modelo" style="width:200px">${st.cat.map(m=>`<option value="${m.id}"${m.id===x.mod?" selected":""}>${esc(m.nome||m.cod)}</option>`).join("")}</select><div class="small muted" data-o="nfm" style="padding:2px 2px 0"></div></td>
+    <td class="n"><span class="qty"><button class="ghost" data-q="-1" aria-label="Menos um">−</button><input data-s="q" type="text" inputmode="numeric" value="${x.q}" aria-label="Quantidade"><button class="ghost" data-q="1" aria-label="Mais um">+</button></span></td>
+    <td><select data-s="tipo" aria-label="Tipo de venda" style="width:150px"><option value="est"${x.tipo==="est"?" selected":""}>Varejo (estoque)</option><option value="lic"${x.tipo==="lic"?" selected":""}>Licitação</option><option value="vd"${x.tipo==="vd"?" selected":""}>Venda direta</option></select></td>
+    <td style="text-align:center"><input type="checkbox" data-s="tm"${x.tm&&x.tipo==="est"?" checked":""}${x.tipo!=="est"?" disabled":""} aria-label="Programado no Tailor Made" style="width:22px;height:22px;min-height:0"></td>
+    <td><select data-s="usTipo" aria-label="Usado na troca" style="width:130px"${x.tipo!=="est"?" disabled":""}><option value="0"${!x.usTipo?" selected":""}>Sem usado</option><option value="1"${x.usTipo===1?" selected":""}>Caminhão</option><option value="2"${x.usTipo===2?" selected":""}>Cavalo mec.</option></select></td>
+    <td class="n"><input class="n" data-s="usValor" type="text" inputmode="decimal" value="${fin(x.usValor)}" style="width:110px" aria-label="Valor do usado"${x.tipo!=="est"||!x.usTipo?" disabled":""}></td>
+    <td class="n"><span data-o="un"></span><div class="small muted" data-o="pnf"></div></td><td class="n" data-o="tot"></td>
+    <td><button class="x" data-del aria-label="Remover linha">×</button></td></tr>`).join("")||'<tr><td colspan="11" class="muted small">Nenhum modelo na venda. Clique em “+ Modelo”.</td></tr>';
+}
+function drawCat(){
+  $("vw-cat").tBodies[0].innerHTML=st.cat.map(m=>`<tr data-id="${m.id}">
+    <td><input data-c="cod" type="text" value="${esc(m.cod)}" style="width:100px" aria-label="Código"></td>
+    <td><input data-c="nome" type="text" value="${esc(m.nome)}" style="width:220px" aria-label="Descrição"></td>
+    <td class="n"><input class="n" data-c="nf" type="text" inputmode="decimal" value="${fin(m.nf)}" style="width:130px" aria-label="Valor NF"></td>
+    <td style="text-align:center"><input type="checkbox" data-c="xh"${m.xh?" checked":""} aria-label="Extra heavy" style="width:20px;height:20px;min-height:0"></td>
+    <td><select data-c="linha" aria-label="Linha" style="width:120px"><option value="cam"${m.linha!=="oni"?" selected":""}>Caminhão</option><option value="oni"${m.linha==="oni"?" selected":""}>Ônibus</option></select></td>
+    <td><button class="x" data-del aria-label="Remover do catálogo">×</button></td></tr>`).join("");
+}
+function drawAba(){
+  for(const b of document.querySelectorAll("#vw .tabs button"))b.setAttribute("aria-selected",String(b.dataset.aba===st.aba));
+  $("vw-sim").hidden=st.aba!=="sim";$("vw-real").hidden=st.aba!=="real";
+}
+function draw(){drawAba();drawMP();drawDNs();drawSim();drawCat();drawVeic();drawOutras();update();}
 
 /* ---------- eventos ---------- */
 $("vw-mes").addEventListener("input",e=>{st.mes=e.target.value;update();});
@@ -777,7 +884,7 @@ const novo=(o={})=>({id:nid(),dn:st.dns[0]?.dn||"",chassi:"",modelo:"",familia:"
 $("vw-add").addEventListener("click",()=>{st.veic.push(novo());drawVeic();update();tb.querySelector("tr:last-child [data-k=chassi]")?.focus();});
 $("vw-reaplicar").addEventListener("click",()=>{for(const v of st.veic)for(const [k] of PCTS)v[k]=st.mp[k];drawVeic();update();toast("Percentuais da MP aplicados a todos os chassis");});
 $("vw-outras").addEventListener("input",e=>{const k=e.target.dataset.ou;if(k){st.outras[k]=parse(e.target.value);update();}});
-$("vw-reset").addEventListener("click",()=>{const b=$("vw-reset");if(b.dataset.ok){st=exemplo();draw();delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";toast("Exemplo inicial restaurado");}else{b.dataset.ok=1;b.textContent="Confirmar: apaga o que foi lançado";setTimeout(()=>{delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";},4000);}});
+$("vw-reset").addEventListener("click",()=>{const b=$("vw-reset");if(b.dataset.ok){st=completar(exemplo());draw();delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";toast("Exemplo inicial restaurado");}else{b.dataset.ok=1;b.textContent="Confirmar: apaga o que foi lançado";setTimeout(()=>{delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";},4000);}});
 
 /* colar da planilha (TSV do Excel, com aspas em células de várias linhas) */
 function tsv(t){const rows=[[]];let c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -807,13 +914,35 @@ function importar(subst){
 $("vw-imp-subst").addEventListener("click",()=>importar(true));
 $("vw-imp-add").addEventListener("click",()=>importar(false));
 $("vw-copiar").addEventListener("click",async()=>{const r=last;
-  const lin=[`Bônus Tocauto Caminhões (VWCO)${st.mes?" · "+st.mes:""}`,`${st.veic.length} chassis · NF ${brl(r.nfTot)}`,
-    ...[["Tailor Made",r.prog.tm],["Performance",r.prog.perf],["Faturamento via estoque",r.prog.est],["Plano de Capitalização",r.prog.pc],["Extrapesados",r.prog.xhp],["Ações especiais de varejo",r.prog.esp],["Adicional de varejo",r.prog.adic],["Usados",r.prog.us],["Equalização",r.prog.eq],["Campanha Gigantes",r.prog.gig],["Outras receitas comerciais",r.outTot]].filter(x=>x[1]>0.005).map(([n,v])=>`- ${n}: ${brl(v)}`),
+  const lin=[`${st.aba==="sim"?"Simulação de bônus":"Projeção de bônus"} Tocauto Caminhões (VWCO)${st.mes?" · "+st.mes:""}`,`${nf(r.qtd,0)} veículos · NF ${brl(r.nfTot)}`,
+    ...(st.aba==="sim"?r.linhas.map(l=>{const s=st.sim.find(x=>x.id===l.id),m=st.cat.find(x=>x.id===s?.mod);return `• ${lbl(l.v.dn)}: ${l.q}× ${m?.nome||""} (${({est:"varejo via estoque",lic:"licitação",vd:"venda direta"})[l.tipo]}) → ${brl(l.un)} por veículo, ${brl(l.r.total)}`;}):[]),
+    ...[["Tailor Made",r.prog.tm],["Performance",r.prog.perf],["Faturamento via estoque",r.prog.est],["Plano de Capitalização",r.prog.pc],["Extrapesados",r.prog.xhp],["Ações especiais de varejo",r.prog.esp],["Adicional de varejo",r.prog.adic],["Usados",r.prog.us],["Equalização",r.prog.eq],["Campanha Gigantes",r.prog.gig],["Comissão de venda direta",r.prog.vd],["Bônus de licitação",r.prog.lic],["Outras receitas comerciais",r.outTot]].filter(x=>x[1]>0.005).map(([n,v])=>`- ${n}: ${brl(v)}`),
     ...st.dns.map(d=>{const c=r.conds[d.dn];return `${lbl(d.dn)}: Plano de Capitalização ${nf(c.pts,0)} pts (${c.pcOk?"recebe":"não recebe"}) · Performance ${d.perfOk?"liberado":"bloqueado"} · Gigantes ${c.elim?"eliminado":c.nivel>=0?NIVEIS[c.nivel]:"sem premiação"}`;}),
     `Total projetado: ${brl(r.total)}`];
   try{await navigator.clipboard.writeText(lin.join("\n"));toast("Resumo copiado");}catch(e){toast("Não foi possível copiar neste navegador");}});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800);}
 
+for(const b of document.querySelectorAll("#vw .tabs button"))b.addEventListener("click",()=>{st.aba=b.dataset.aba;drawAba();update();});
+const sb=$("vw-stab").tBodies[0];
+const onS=e=>{const el=e.target,k=el.dataset.s;if(!k)return;const x=st.sim.find(y=>y.id===el.closest("tr").dataset.id);if(!x)return;
+  x[k]=el.type==="checkbox"?el.checked:["usTipo","q"].includes(k)?Math.max(0,Math.round(parse(el.value))):k==="usValor"?parse(el.value):el.value;
+  if(e.type==="change"&&(k==="tipo"||k==="usTipo")){drawSim();}
+  update();};
+sb.addEventListener("input",onS);sb.addEventListener("change",onS);
+sb.addEventListener("focusout",e=>{const el=e.target;if(el.dataset.s==="usValor"){const x=st.sim.find(y=>y.id===el.closest("tr").dataset.id);if(x)el.value=fin(x.usValor);}});
+sb.addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;const x=st.sim.find(y=>y.id===tr.dataset.id);if(!x)return;
+  const q=e.target.closest("[data-q]");if(q){x.q=Math.max(0,(x.q||0)+ +q.dataset.q);tr.querySelector('[data-s="q"]').value=x.q;update();}
+  if(e.target.closest("[data-del]")){st.sim=st.sim.filter(y=>y!==x);drawSim();update();}});
+$("vw-sadd").addEventListener("click",()=>{const u=st.sim[st.sim.length-1];st.sim.push({id:nid(),dn:u?.dn||st.dns[0]?.dn||"",mod:u?.mod||st.cat[0]?.id,q:1,tipo:"est",tm:true,usTipo:0,usValor:0});drawSim();update();sb.querySelector("tr:last-child [data-s=mod]")?.focus();});
+$("vw-slimpar").addEventListener("click",()=>{st.sim=[];drawSim();update();});
+const cb=$("vw-cat").tBodies[0];
+const onC=e=>{const el=e.target,k=el.dataset.c;if(!k)return;const m=st.cat.find(y=>y.id===el.closest("tr").dataset.id);if(!m)return;
+  m[k]=el.type==="checkbox"?el.checked:k==="nf"?parse(el.value):el.value;
+  if(e.type==="change"||k!=="nf")drawSim();update();};
+cb.addEventListener("input",onC);cb.addEventListener("change",onC);
+cb.addEventListener("focusout",e=>{const el=e.target;if(el.dataset.c==="nf"){const m=st.cat.find(y=>y.id===el.closest("tr").dataset.id);if(m){el.value=fin(m.nf);drawSim();update();}}});
+cb.addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;const id=e.target.closest("tr").dataset.id;if(st.sim.some(x=>x.mod===id)){toast("Esse modelo está na simulação: tire-o da venda antes");return;}st.cat=st.cat.filter(m=>m.id!==id);drawCat();drawSim();update();});
+$("vw-cadd").addEventListener("click",()=>{st.cat.push({id:nid(),cod:"",nome:"Novo modelo",nf:0,xh:false,linha:"cam"});drawCat();drawSim();cb.querySelector("tr:last-child [data-c=cod]")?.focus();});
 window.VW={draw,get state(){return st;}};
 if(!$("vw").hidden)draw();
 }
