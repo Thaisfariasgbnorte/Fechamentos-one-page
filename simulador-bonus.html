@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de bônus de montadora</title>
-<meta name="claude:search" content="Calculadora para simular o bônus comercial pago pela montadora à concessionária sobre a venda de veículos. Para caminhões Volkswagen, soma chassi a chassi Tailor Made, Performance, Plano de Capitalização, usados, equalização e Campanha Gigantes, conforme as condições de cada DN. Cada loja define a base do bônus, os critérios com peso, meta e realizado, e a régua de pagamento por faixa de atingimento; a página mostra o bônus conquistado, quanto falta para a próxima faixa e compara cenários salvos. Visual em preto e branco com faixas verde, amarela e vermelha, como um painel de indicadores.">
+<meta name="claude:search" content="Calculadora para simular o bônus comercial pago pela montadora à concessionária sobre a venda de veículos. Para caminhões Volkswagen e para a Mitsubishi (Performance HPE e Trade-In em R$ por chassi), simula por modelo e soma chassi a chassi Tailor Made, Performance, Plano de Capitalização, usados, equalização e Campanha Gigantes, conforme as condições de cada DN. Cada loja define a base do bônus, os critérios com peso, meta e realizado, e a régua de pagamento por faixa de atingimento; a página mostra o bônus conquistado, quanto falta para a próxima faixa e compara cenários salvos. Visual em preto e branco com faixas verde, amarela e vermelha, como um painel de indicadores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
@@ -18,8 +18,8 @@
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-#gen,#vw{width:100%;margin:0}
-.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:8px;width:max-content;max-width:100%;flex-wrap:wrap}
+#gen,#vw,#mit{width:100%;margin:0}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:8px;width:fit-content;max-width:100%;flex-wrap:wrap}
 .tabs button{border:0;background:transparent;font-weight:600}
 .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
 .qty{display:inline-flex;align-items:center;gap:4px}
@@ -125,7 +125,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
 <header>
   <div>
     <h1>Simulador de bônus de montadora · Comercial</h1>
-    <p>Bônus da montadora sobre a venda de veículos. A Tocauto Caminhões usa as regras da Volkswagen Caminhões e Ônibus, chassi a chassi; as demais lojas usam critérios com peso, meta e régua de pagamento.</p>
+    <p>Bônus da montadora sobre a venda de veículos. A Tocauto Caminhões usa as regras da Volkswagen Caminhões e Ônibus e a Mitsubishi as da HPE, por modelo e por chassi; as demais lojas usam critérios com peso, meta e régua de pagamento.</p>
   </div>
   <div class="hctl">
     <label>Loja
@@ -363,12 +363,113 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
 
 <p class="note">Regras do mapeamento de receitas da Tocauto (VWCO): TM e Performance exigem baixa do TSA-1 em até 48h (cancelamento do TSA-1 estorna o bônus); Performance só para o DN que atingiu o objetivo de retirada do mês anterior; Plano de Capitalização (1,5%) com no mínimo 1.200 pontos (Performance 800, Estrutura 600, Atendimento 600); Campanha Gigantes por % dos 300 pontos (diamante ≥ 90%, ouro 75–89%, prata 60–74%), eliminada com capacitação abaixo de 80%, depositada no Plano de Capitalização. Na simulação por modelo, todos os veículos consideram o TSA-1 baixado em até 48h; licitação soma o bônus de licitação ao Plano de Capitalização e à Gigantes, e venda direta paga só a comissão. O usado de R$ 350.000 da simulação é ilustrativo. Os chassis da projeção vêm da planilha; as condições dos DNs usam o relatório do Plano de Capitalização de maio/2026 como exemplo. Os percentuais mudam a cada circular: confira a MP do mês.</p>
 </div>
+<div id="mit" class="wrap" style="gap:22px" hidden>
+
+<div class="res">
+  <div class="total">
+    <div class="lbl" id="mt-lbl">Bônus simulado · Mitsubishi (HPE)</div>
+    <div class="big num" id="mt-tot">R$ 0</div>
+    <div class="row">
+      <div>Veículos<b class="num" id="mt-n">0</b></div>
+      <div>Bônus médio por veículo<b class="num" id="mt-med">R$ 0</b></div>
+    </div>
+    <div class="row" id="mt-porloja"></div>
+    <div class="status" id="mt-status"></div>
+  </div>
+  <div class="bars">
+    <div class="bar-h"><span>Receita por programa</span><b class="num" id="mt-tot2"></b></div>
+    <div id="mt-bars" class="bars" style="gap:8px"></div>
+  </div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Modo do simulador Mitsubishi">
+  <button role="tab" data-aba="sim">Simular por modelo</button>
+  <button role="tab" data-aba="real">Faturamento real por chassi</button>
+</div>
+
+<section id="mt-sim">
+  <div class="shead">
+    <h2>Monte a venda</h2>
+    <div class="btns"><button class="pri" id="mt-sadd">+ Modelo</button><button class="ghost" id="mt-slimpar">Limpar</button></div>
+  </div>
+  <p class="small muted" style="margin:0">Escolha a loja, o modelo, a quantidade e como foi a venda. O Performance HPE vem das condições de cada loja (mais abaixo); o Trade-In e a venda à vista vêm do valor de cada modelo no catálogo.</p>
+  <div class="scroll">
+    <table id="mt-stab">
+      <thead><tr><th>Loja</th><th>Modelo</th><th class="n">Qtd.</th><th>Tipo de venda</th><th class="n">Bônus por veículo</th><th class="n">Bônus total</th><th></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="2">Total</td><td class="n" id="mt-sq"></td><td colspan="2"></td><td class="n" id="mt-stot"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <details>
+    <summary style="cursor:pointer;font-weight:600;min-height:32px">Catálogo de modelos (Trade-In, venda à vista e venda direta)</summary>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <div class="scroll"><table id="mt-cat">
+        <thead><tr><th>Modelo</th><th class="n">Trade-In R$</th><th class="n">Venda à vista R$</th><th class="n">Preço NF (venda direta)</th><th class="n">Comissão venda direta %</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="btns"><button class="ghost" id="mt-cadd">+ Modelo no catálogo</button></div>
+      <span class="small muted">Trade-In: valores pagos em novembro/2026 (R$ 20.000 Triton Katana, HPE e HPE-S; R$ 10.000 Eclipse Cross HPE). Os modelos sem Trade-In em novembro estão zerados: confira na política HPE vigente. Venda à vista só existe quando há ação da HPE (NL); venda direta paga de 4% a 7% do valor da NF.</span>
+    </div>
+  </details>
+</section>
+
+<section id="mt-real">
+  <div class="shead">
+    <h2>Faturamento real por chassi</h2>
+    <div class="btns"><button class="ghost" id="mt-radd">+ Chassi</button></div>
+  </div>
+  <div class="scroll">
+    <table id="mt-rtab">
+      <thead><tr><th>Loja</th><th>Modelo</th><th>Chassi</th><th class="n">NF venda</th><th>Data</th><th class="n">Trade-In R$</th><th class="n">Performance R$</th><th class="n">Total</th><th></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="5">Total</td><td class="n" id="mt-rti"></td><td class="n" id="mt-rpf"></td><td class="n" id="mt-rtot"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <details>
+    <summary style="cursor:pointer;font-weight:600;min-height:32px">Colar chassis da planilha de controle de bônus</summary>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      <span class="small muted">Copie no Excel as linhas da planilha “Faturamento · controle de bônus” com o cabeçalho (Modelo, Chassi, NF Venda, Data Venda, Bonus trade In, Bonus Performace). O rebate fica de fora.</span>
+      <label>Loja dos chassis colados<select id="mt-cola-loja"></select></label>
+      <textarea id="mt-cola" rows="5" style="width:100%;font:14px var(--f-body);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
+      <div class="btns"><button class="pri" id="mt-imp-subst">Substituir chassis</button><button class="ghost" id="mt-imp-add">Adicionar aos chassis</button></div>
+    </div>
+  </details>
+</section>
+
+<section>
+  <div class="shead"><h2>Performance HPE: condições de cada loja</h2>
+    <label style="min-width:200px">Mês de referência<input id="mt-mes" type="text"></label>
+  </div>
+  <p class="small muted" style="margin:0">Até R$ 3.000 por chassi vendido no varejo, apurado no mês. Marque o que a loja atingiu; o valor de cada componente pode ser ajustado.</p>
+  <div class="two" id="mt-lojas" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px"></div>
+</section>
+
+<div class="two">
+  <section>
+    <div class="shead"><h2>Outras receitas comerciais</h2><span class="small muted">F&amp;I e marketing</span></div>
+    <table id="mt-outras">
+      <thead><tr><th>Receita</th><th class="n">Base R$</th><th class="n">%</th><th class="n">Receita</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="3">Total</td><td class="n" id="mt-fout"></td></tr></tfoot>
+    </table>
+    <p class="small muted" style="margin:0">Bancos: régua do Safra R1 1,2% a R5 6,0%; Santander R1 1,2% a R4 4,8%. Seguros: contratos novos de 10,8% a 15,8%.</p>
+  </section>
+  <section>
+    <div class="shead"><h2>Onde tem bônus em risco</h2><span class="small muted">O que cada condição destrava</span></div>
+    <ul class="falta" id="mt-risco"></ul>
+  </section>
+</div>
+
+<div class="btns"><button class="ghost" id="mt-copiar">Copiar resumo</button><button class="ghost" id="mt-reset">Voltar ao exemplo inicial</button></div>
+
+<p class="note">Regras do mapeamento de receitas Mitsubishi (Manaus e Boa Vista): Performance HPE até R$ 3.000 por chassi (atacado quinzenal 50% R$ 500, atacado R$ 900, atacado + varejo R$ 1.100, NPS Vendas R$ 200, NPS Pós-Vendas R$ 200, Gestor Lead homologado R$ 100), apurado no mês e pago em até 30 dias; Trade-In com o usado em nome do comprador, parente de 1º grau, cônjuge ou sócio, enviado até o 15º dia do mês seguinte; venda à vista só em ação da HPE e sem usado, sem taxa subsidiada e sem alienação; venda direta de 4% a 7% da NF. Na simulação, venda direta não recebe Performance nem Trade-In. O rebate HPE não entra. O faturamento real vem da planilha de novembro/2026 (Manaus).</p>
+</div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-const LOJAS=["MITSUBISHI BOA VISTA","MITSUBISHI MANAUS","OMODA BOA VISTA","OMODA IMPERATRIZ","TOCAUTO AUTO","TOCAUTO CAMINHÕES BALSAS","TOCAUTO CAMINHÕES IMPERATRIZ","VOLVO BELÉM","VOLVO MANAUS","MG MANAUS"];
+const LOJAS=["MITSUBISHI (MANAUS E BOA VISTA)","OMODA BOA VISTA","OMODA IMPERATRIZ","TOCAUTO AUTO","TOCAUTO CAMINHÕES (BALSAS E IMPERATRIZ)","VOLVO BELÉM","VOLVO MANAUS","MG MANAUS"];
 const CORES=["#111111","#1f6fb2","#1d7a4a","#9a6400","#b3261e","#6b4fa0","#4f4f4f","#0f7c86","#a0457a","#7a7a1f"];
 const REGUA_PADRAO=[{de:90,paga:50},{de:95,paga:80},{de:100,paga:100},{de:105,paga:110},{de:110,paga:120}];
 const PRESETS={
@@ -391,7 +492,8 @@ const PRESETS={
   vazio:{nome:"Em branco",base:{modo:"pct",baseNome:"",base:0,pctMax:0,unid:0,valorUnit:0,fixo:0,teto:120,interp:false},crit:[["Critério 1",100,"+",0,0,false]]}
 };
 const KEY="simbonus-comercial:v1";
-const VW_LOJAS=["TOCAUTO CAMINHÕES BALSAS","TOCAUTO CAMINHÕES IMPERATRIZ"];
+const VW_LOJAS=["TOCAUTO CAMINHÕES (BALSAS E IMPERATRIZ)"],MIT_LOJAS=["MITSUBISHI (MANAUS E BOA VISTA)"];
+const LOJA_ANTIGA={"TOCAUTO CAMINHÕES BALSAS":VW_LOJAS[0],"TOCAUTO CAMINHÕES IMPERATRIZ":VW_LOJAS[0],"MITSUBISHI BOA VISTA":MIT_LOJAS[0],"MITSUBISHI MANAUS":MIT_LOJAS[0]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
@@ -416,11 +518,13 @@ function load(){
 }
 let store=window.claude?.hot?.data?.store||load();
 if(!store.cenarios)store.cenarios=[];
+if(LOJA_ANTIGA[store.atual])store.atual=LOJA_ANTIGA[store.atual];
+if(!LOJAS.includes(store.atual))store.atual=LOJAS[0];
 const cfg=()=>store.lojas[store.atual]||(store.lojas[store.atual]=fromPreset("vol"));
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}
 }
-window.claude?.hot?.snapshot?.(()=>({store,vw:window.VW?.state}));
+window.claude?.hot?.snapshot?.(()=>({store,vw:window.VW?.state,mit:window.MIT?.state}));
 
 function calc(c){
   const regua=[...c.regua].filter(r=>Number.isFinite(r.de)).sort((a,b)=>a.de-b.de);
@@ -488,9 +592,9 @@ function drawRegua(){
     <td><button class="x" data-del aria-label="Remover faixa">×</button></td></tr>`).join("");
 }
 function drawAll(){
-  const vw=VW_LOJAS.includes(store.atual);
-  $("gen").hidden=vw;$("vw").hidden=!vw;$("l-preset").hidden=$("aplicar").hidden=vw;
-  if(vw){$("loja").innerHTML=LOJAS.map(l=>`<option${l===store.atual?" selected":""}>${esc(l)}</option>`).join("");save();window.VW?.draw();return;}
+  const vw=VW_LOJAS.includes(store.atual),mit=MIT_LOJAS.includes(store.atual),esp=vw||mit;
+  $("gen").hidden=esp;$("vw").hidden=!vw;$("mit").hidden=!mit;$("l-preset").hidden=$("aplicar").hidden=esp;
+  if(esp){$("loja").innerHTML=LOJAS.map(l=>`<option${l===store.atual?" selected":""}>${esc(l)}</option>`).join("");save();if(vw)window.VW?.draw();else window.MIT?.draw();return;}
   drawLojas();drawBase();drawCrit();drawRegua();update();
 }
 
@@ -945,6 +1049,226 @@ cb.addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;const 
 $("vw-cadd").addEventListener("click",()=>{st.cat.push({id:nid(),cod:"",nome:"Novo modelo",nf:0,xh:false,linha:"cam"});drawCat();drawSim();cb.querySelector("tr:last-child [data-c=cod]")?.focus();});
 window.VW={draw,get state(){return st;}};
 if(!$("vw").hidden)draw();
+}
+</script>
+<script>
+{
+/* ---------- Módulo Mitsubishi (HPE) · Manaus e Boa Vista ---------- */
+const KEY="simbonus-mit:v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>(Number.isFinite(v)?v:0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
+const brl0=v=>(Number.isFinite(v)?v:0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const nf=(v,d=2)=>Number.isFinite(v)?v.toLocaleString("pt-BR",{maximumFractionDigits:d}):"";
+const fin=v=>v?nf(v,2):"";
+function parse(s){
+  s=String(s??"").replace(/[R$\s%]/g,"");
+  if(!s)return 0;
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  const v=parseFloat(s);return Number.isFinite(v)?v:0;
+}
+const nid=()=>"m"+Math.random().toString(36).slice(2,9);
+const PERF=[["atq","Atacado quinzenal (50%)",500],["atc","Atacado",900],["av","Atacado + varejo",1100],["npsv","NPS Vendas",200],["npsp","NPS Pós-Vendas",200],["lead","Gestor Lead homologado",100]];
+const TIPOS=[["ti","Varejo com usado (Trade-In)"],["fin","Varejo financiado / sem usado"],["avs","Varejo à vista (ação HPE)"],["vd","Venda direta"]];
+const OUTRAS=[["ban","Retorno de bancos (valor financiado)",3.6],["segN","Seguros HPE: contratos novos (prêmio)",15.8],["segR","Seguros HPE: renovações (prêmio)",10],["cons","Consórcio MIT (crédito vendido)",1.86],["mkt","Marketing cooperado (investimento aprovado)",50]];
+const REAL=[["ECLIPSE CROSS RUSH 1.5T CVT","93XGTGK1WVCT34873",29983,"25/11/2026",0,3000],["TRITON GL 2.4 D 4X4 MT","93XCJLC2TVCT19961",29988,"26/11/2026",0,3000],["TRITON GL 2.4 D 4X4 MT","93XCJLC2TVCT19927",30061,"30/11/2026",0,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT22383",30056,"30/11/2026",0,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT23370",30042,"30/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT22477",30062,"30/11/2026",0,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT22412",30057,"30/11/2026",0,3000],["ECLIPSE CROSS HPE 1.5T CVT","93XHTGK1WVCT36569",29910,"19/11/2026",10000,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT20271",29987,"26/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23270",29925,"23/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT22205",30059,"30/11/2026",20000,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23298",29960,"25/11/2026",0,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT20305",30007,"27/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23351",29944,"24/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT23040",29996,"26/11/2026",20000,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT20260",29853,"18/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT22992",29928,"23/11/2026",0,3000],["TRITON GL 2.4 D 4X4 MT","93XCJLC2TVCT20001",29867,"19/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT23025",29945,"24/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT20868",30066,"30/11/2026",20000,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT22047",29941,"24/11/2026",20000,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23360",29839,"17/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT22381",30068,"30/11/2026",20000,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT22342",30038,"30/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT21951",29949,"24/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT22599",30002,"27/11/2026",0,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT20239",30005,"27/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23338",29924,"23/11/2026",0,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT15093",29914,"19/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT19069",29817,"13/11/2026",20000,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT23451",29997,"26/11/2026",20000,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT22338",29779,"09/11/2026",20000,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT21501",30060,"30/11/2026",0,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT22000",29790,"11/11/2026",0,3000],["TRITON TARMAC 2.4 D 4X2 AT","93XJLLB2TVCT16422",30033,"28/11/2026",0,3000],["TRITON GLS 2.4 D 4X4 AT","93XELLC2TVCT22455",29793,"11/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT22312",29926,"23/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23005",30070,"30/11/2026",20000,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT22432",30067,"30/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT22450",29950,"25/11/2026",20000,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT20278",30006,"27/11/2026",0,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT22803",30050,"30/11/2026",20000,3000],["TRITON TARMAC 2.4 D 4X2 AT","93XJLLB2TVCT16863",29765,"06/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT19423",29757,"05/11/2026",20000,3000],["ECLIPSE CROSS HPE 1.5T CVT","93XHTGK1WVCT36565",30001,"26/11/2026",10000,3000],["TRITON HPE-S 2.4 D 4X4 AT","93XGLLC2TVCT15080",30069,"30/11/2026",20000,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT22222",30055,"30/11/2026",0,3000],["TRITON GLS 2.4 D 4X4 AT","93XELLC2TVCT22876",30003,"27/11/2026",0,3000],["TRITON TARMAC 2.4 D 4X2 AT","93XJLLB2TVCT16721",29936,"23/11/2026",0,3000],["TRITON HPE 2.4 D 4X4 AT","93XFLLC2TVCT23003",29930,"23/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT22587",30065,"30/11/2026",0,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT23053",29802,"12/11/2026",20000,3000],["TRITON KATANA 2.4 D 4X4 AT","93XHLLC2TVCT21506",29887,"19/11/2026",20000,3000],["TRITON GL 2.4 D 4X4 AT","93XDLLC2TVCT20286",30004,"27/11/2026",0,3000]];
+
+function exemplo(){
+  const cat=[["TRITON KATANA 2.4 D 4X4 AT",20000],["TRITON HPE-S 2.4 D 4X4 AT",20000],["TRITON HPE 2.4 D 4X4 AT",20000],["TRITON GLS 2.4 D 4X4 AT",0],["TRITON GL 2.4 D 4X4 AT",0],["TRITON GL 2.4 D 4X4 MT",0],["TRITON TARMAC 2.4 D 4X2 AT",0],["ECLIPSE CROSS HPE 1.5T CVT",10000],["ECLIPSE CROSS RUSH 1.5T CVT",0]].map(([nome,ti])=>({id:nid(),nome,ti,avs:0,nf:0,vd:5}));
+  const c=n=>cat.find(m=>m.nome===n).id;
+  const ok=()=>Object.fromEntries(PERF.map(([k])=>[k,true]));
+  return {
+    aba:"sim",mes:"Novembro 2026",
+    perfV:Object.fromEntries(PERF.map(([k,,v])=>[k,v])),
+    lojas:[{id:"MAO",nome:"Manaus",ok:ok()},{id:"BVB",nome:"Boa Vista",ok:ok()}],
+    cat,
+    sim:[{id:nid(),loja:"MAO",mod:c("TRITON KATANA 2.4 D 4X4 AT"),q:3,tipo:"ti"},{id:nid(),loja:"MAO",mod:c("TRITON HPE 2.4 D 4X4 AT"),q:2,tipo:"fin"},
+      {id:nid(),loja:"MAO",mod:c("ECLIPSE CROSS HPE 1.5T CVT"),q:1,tipo:"ti"},{id:nid(),loja:"BVB",mod:c("TRITON GL 2.4 D 4X4 AT"),q:2,tipo:"fin"}],
+    real:REAL.map(([modelo,chassi,nfv,data,ti,perf])=>({id:nid(),loja:"MAO",modelo,chassi,nfv:String(nfv),data,ti,perf})),
+    outras:Object.fromEntries(OUTRAS.flatMap(([k,,p])=>[[k,0],[k+"Pct",p]]))
+  };
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cat)return d;}catch(e){}return exemplo();}
+let st=window.claude?.hot?.data?.mit||load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const lojaNome=id=>st.lojas.find(l=>l.id===id)?.nome||id;
+
+/* ---------- cálculo ---------- */
+function perfLoja(id){const l=st.lojas.find(x=>x.id===id);return l?PERF.reduce((a,[k])=>a+(l.ok[k]?st.perfV[k]||0:0),0):0;}
+function calc(){
+  const prog={perf:0,ti:0,avs:0,vd:0};
+  let linhas=[];
+  if(st.aba==="sim"){
+    linhas=st.sim.map(s=>{const m=st.cat.find(x=>x.id===s.mod)||{ti:0,avs:0,nf:0,vd:0};const q=Math.max(0,s.q||0);
+      const r={perf:0,ti:0,avs:0,vd:0};
+      if(s.tipo==="vd")r.vd=(m.nf||0)*(m.vd||0)/100;
+      else{r.perf=perfLoja(s.loja);if(s.tipo==="ti")r.ti=m.ti||0;if(s.tipo==="avs")r.avs=m.avs||0;}
+      const un=r.perf+r.ti+r.avs+r.vd;for(const k in prog)prog[k]+=r[k]*q;
+      return {id:s.id,loja:s.loja,q,tipo:s.tipo,m,r,un,total:un*q};});
+  }else{
+    linhas=st.real.map(x=>{const r={perf:x.perf||0,ti:x.ti||0,avs:0,vd:0};prog.perf+=r.perf;prog.ti+=r.ti;return {id:x.id,loja:x.loja,q:1,tipo:"real",r,un:r.perf+r.ti,total:r.perf+r.ti};});
+  }
+  const out=OUTRAS.map(([k,nome])=>({k,nome,val:(st.outras[k]||0)*(st.outras[k+"Pct"]||0)/100}));
+  const outTot=out.reduce((a,x)=>a+x.val,0);
+  const bonus=linhas.reduce((a,l)=>a+l.total,0);
+  const qtd=linhas.reduce((a,l)=>a+l.q,0);
+  return {prog,linhas,out,outTot,bonus,total:bonus+outTot,qtd};
+}
+
+/* ---------- desenho ---------- */
+const lojaSel=(v,attr)=>`<select ${attr} style="width:120px">${st.lojas.map(l=>`<option value="${l.id}"${l.id===v?" selected":""}>${esc(l.nome)}</option>`).join("")}</select>`;
+function drawSim(){
+  $("mt-stab").tBodies[0].innerHTML=st.sim.map(x=>`<tr data-id="${x.id}">
+    <td>${lojaSel(x.loja,'data-s="loja" aria-label="Loja"')}</td>
+    <td><select data-s="mod" aria-label="Modelo" style="width:250px">${st.cat.map(m=>`<option value="${m.id}"${m.id===x.mod?" selected":""}>${esc(m.nome)}</option>`).join("")}</select><div class="small muted" data-o="info" style="padding:2px 2px 0"></div></td>
+    <td class="n"><span class="qty"><button class="ghost" data-q="-1" aria-label="Menos um">−</button><input data-s="q" type="text" inputmode="numeric" value="${x.q}" aria-label="Quantidade"><button class="ghost" data-q="1" aria-label="Mais um">+</button></span></td>
+    <td><select data-s="tipo" aria-label="Tipo de venda" style="width:230px">${TIPOS.map(([k,l])=>`<option value="${k}"${x.tipo===k?" selected":""}>${l}</option>`).join("")}</select></td>
+    <td class="n" data-o="un"></td><td class="n" data-o="tot"></td>
+    <td><button class="x" data-del aria-label="Remover linha">×</button></td></tr>`).join("")||'<tr><td colspan="7" class="muted small">Nenhum modelo na venda. Clique em “+ Modelo”.</td></tr>';
+}
+function drawCat(){
+  $("mt-cat").tBodies[0].innerHTML=st.cat.map(m=>`<tr data-id="${m.id}">
+    <td><input data-c="nome" type="text" value="${esc(m.nome)}" style="width:250px" aria-label="Modelo"></td>
+    <td class="n"><input class="n" data-c="ti" type="text" inputmode="decimal" value="${fin(m.ti)}" style="width:110px" aria-label="Trade-In"></td>
+    <td class="n"><input class="n" data-c="avs" type="text" inputmode="decimal" value="${fin(m.avs)}" style="width:110px" aria-label="Venda à vista"></td>
+    <td class="n"><input class="n" data-c="nf" type="text" inputmode="decimal" value="${fin(m.nf)}" style="width:130px" aria-label="Preço NF"></td>
+    <td class="n"><input class="n" data-c="vd" type="text" inputmode="decimal" value="${fin(m.vd)}" style="width:70px" aria-label="Comissão venda direta"></td>
+    <td><button class="x" data-del aria-label="Remover do catálogo">×</button></td></tr>`).join("");
+}
+function drawReal(){
+  $("mt-rtab").tBodies[0].innerHTML=st.real.map(x=>`<tr data-id="${x.id}">
+    <td>${lojaSel(x.loja,'data-r="loja" aria-label="Loja"')}</td>
+    <td><input data-r="modelo" type="text" value="${esc(x.modelo)}" style="width:230px" aria-label="Modelo"></td>
+    <td><input data-r="chassi" type="text" value="${esc(x.chassi)}" style="width:200px" aria-label="Chassi"></td>
+    <td class="n"><input data-r="nfv" type="text" value="${esc(x.nfv)}" style="width:80px" aria-label="NF de venda"></td>
+    <td><input data-r="data" type="text" value="${esc(x.data)}" style="width:110px" aria-label="Data"></td>
+    <td class="n"><input class="n" data-r="ti" type="text" inputmode="decimal" value="${fin(x.ti)}" style="width:100px" aria-label="Trade-In"></td>
+    <td class="n"><input class="n" data-r="perf" type="text" inputmode="decimal" value="${fin(x.perf)}" style="width:100px" aria-label="Performance"></td>
+    <td class="n" data-o="tot"></td>
+    <td><button class="x" data-del aria-label="Remover chassi">×</button></td></tr>`).join("")||'<tr><td colspan="9" class="muted small">Nenhum chassi lançado.</td></tr>';
+}
+function drawLojas(){
+  $("mt-mes").value=st.mes||"";
+  $("mt-lojas").innerHTML=st.lojas.map((l,i)=>`<div data-l="${i}" style="border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px">
+    <div class="bar-h"><h3 style="font-size:18px">Mitsubishi ${esc(l.nome)}</h3><span class="pill" data-o="pf"></span></div>
+    ${PERF.map(([k,nome])=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <label class="chk" style="flex:1"><input type="checkbox" data-k="${k}"${l.ok[k]?" checked":""}> ${esc(nome)}</label>
+      <input class="n" data-v="${k}" type="text" inputmode="decimal" value="${fin(st.perfV[k])}" style="width:100px" aria-label="Valor ${esc(nome)}"></div>`).join("")}
+  </div>`).join("");
+  $("mt-cola-loja").innerHTML=st.lojas.map(l=>`<option value="${l.id}">${esc(l.nome)}</option>`).join("");
+}
+function drawOutras(){
+  $("mt-outras").tBodies[0].innerHTML=OUTRAS.map(([k,nome])=>`<tr><td>${esc(nome)}</td>
+    <td class="n"><input class="n" data-ou="${k}" type="text" inputmode="decimal" value="${fin(st.outras[k])}" style="width:120px" aria-label="Base ${esc(nome)}"></td>
+    <td class="n"><input class="n" data-ou="${k}Pct" type="text" inputmode="decimal" value="${fin(st.outras[k+"Pct"])}" style="width:64px" aria-label="% ${esc(nome)}"></td>
+    <td class="n" data-o="${k}"></td></tr>`).join("");
+}
+function drawAba(){
+  for(const b of document.querySelectorAll("#mit .tabs button"))b.setAttribute("aria-selected",String(b.dataset.aba===st.aba));
+  $("mt-sim").hidden=st.aba!=="sim";$("mt-real").hidden=st.aba!=="real";
+}
+let last=null;
+function update(){
+  const r=calc();last=r;
+  $("mt-lbl").textContent=(st.aba==="sim"?"Bônus simulado":"Bônus do faturamento real")+" · Mitsubishi (HPE)"+(st.mes?" · "+st.mes:"");
+  $("mt-tot").textContent=brl0(r.total);$("mt-tot2").textContent=brl(r.total);
+  $("mt-n").textContent=nf(r.qtd,0);$("mt-med").textContent=brl0(r.qtd?r.bonus/r.qtd:0);
+  $("mt-porloja").innerHTML=st.lojas.map(l=>{const ls=r.linhas.filter(x=>x.loja===l.id);return `<div>${esc(l.nome)} · ${nf(ls.reduce((a,x)=>a+x.q,0),0)} veíc.<b class="num">${brl0(ls.reduce((a,x)=>a+x.total,0))}</b></div>`;}).join("");
+  const max=PERF.reduce((a,[k])=>a+(st.perfV[k]||0),0);
+  const falhas=st.lojas.filter(l=>perfLoja(l.id)<max).map(l=>`${l.nome}: Performance HPE de ${brl0(perfLoja(l.id))} de ${brl0(max)} por chassi`);
+  const s=$("mt-status");s.className="status "+(falhas.length?"warn":"ok");
+  s.textContent=falhas.length?falhas.join(" · "):`Performance HPE completo nas duas lojas: ${brl0(max)} por chassi no varejo.`;
+  const bars=[["Performance HPE",r.prog.perf],["Trade-In",r.prog.ti],["Venda à vista",r.prog.avs],["Comissão de venda direta",r.prog.vd],["Outras receitas (F&I e marketing)",r.outTot]].filter(x=>x[1]>0.005);
+  const mx=Math.max(...bars.map(x=>x[1]),1);
+  $("mt-bars").innerHTML=bars.map(([n,v])=>`<div><div class="bar-h small"><span>${n}</span><b class="num">${brl(v)}</b></div><div class="track" style="height:10px"><div class="fill" style="width:${v/mx*100}%;background:var(--ink)"></div></div></div>`).join("")||'<span class="muted small">Sem receita lançada.</span>';
+  if(st.aba==="sim"){
+    for(const l of r.linhas){const tr=$("mt-stab").querySelector(`tr[data-id="${l.id}"]`);if(!tr)continue;
+      tr.querySelector('[data-o="un"]').textContent=brl(l.un);
+      const td=tr.querySelector('[data-o="tot"]');td.innerHTML=`<b>${brl(l.total)}</b>`;
+      td.title=[["Performance HPE",l.r.perf],["Trade-In",l.r.ti],["Venda à vista",l.r.avs],["Venda direta",l.r.vd]].filter(x=>x[1]).map(([n,v])=>`${n}: ${brl(v)}`).join("\n");
+      const info=tr.querySelector('[data-o="info"]');
+      info.textContent=l.tipo==="vd"?(l.m.nf?`NF ${brl0(l.m.nf)} × ${nf(l.m.vd)}%`:"Cadastre o preço de NF no catálogo"):l.tipo==="ti"?(l.m.ti?`Trade-In ${brl0(l.m.ti)}`:"Sem Trade-In para este modelo"):l.tipo==="avs"?(l.m.avs?`Venda à vista ${brl0(l.m.avs)}`:"Sem ação de venda à vista cadastrada"):"Só Performance HPE";}
+    $("mt-sq").textContent=nf(r.qtd,0);$("mt-stot").textContent=brl(r.bonus);
+  }else{
+    for(const l of r.linhas){const td=$("mt-rtab").querySelector(`tr[data-id="${l.id}"] [data-o="tot"]`);if(td)td.innerHTML=`<b>${brl(l.total)}</b>`;}
+    $("mt-rti").textContent=brl(r.prog.ti);$("mt-rpf").textContent=brl(r.prog.perf);$("mt-rtot").textContent=brl(r.bonus);
+  }
+  for(const [i,l] of st.lojas.entries()){const p=$("mt-lojas").querySelector(`[data-l="${i}"] [data-o="pf"]`);if(!p)continue;const v=perfLoja(l.id);p.className="pill "+(v>=max?"g":v>=max*.5?"y":"r");p.textContent=`${brl0(v)} por chassi`;}
+  for(const o of r.out){const td=$("mt-outras").querySelector(`[data-o="${o.k}"]`);if(td)td.textContent=brl(o.val);}
+  $("mt-fout").textContent=brl(r.outTot);
+
+  const it=[];
+  for(const l of st.lojas){const nv=r.linhas.filter(x=>x.loja===l.id&&x.tipo!=="vd").reduce((a,x)=>a+x.q,0);if(!nv)continue;
+    for(const [k,nome] of PERF)if(!l.ok[k]&&st.perfV[k])it.push([st.perfV[k]*nv,`${l.nome}: atingir ${nome}`,`${brl0(st.perfV[k])} por chassi × ${nf(nv,0)} veículo(s) no varejo`]);}
+  if(st.aba==="sim")for(const l of r.linhas){if(l.tipo!=="fin"||!l.q||!l.m.ti)continue;
+    it.push([l.m.ti*l.q,`${lojaNome(l.loja)}: trazer usado na troca da ${l.m.nome}`,`Trade-In de ${brl0(l.m.ti)} por veículo × ${nf(l.q,0)} (usado em nome do comprador, parente de 1º grau, cônjuge ou sócio)`]);}
+  it.sort((a,b)=>b[0]-a[0]);
+  $("mt-risco").innerHTML=it.length?it.map(([v,t,d])=>`<li><b>${esc(t)}</b><span class="ganho">+${brl0(v)}</span><span class="small muted">${esc(d)}</span></li>`).join("")
+    :'<li><b>Nada em risco</b><span class="small muted">As duas lojas estão com o Performance HPE completo e não há venda sem usado em modelo com Trade-In.</span></li>';
+  save();
+}
+function draw(){drawAba();drawSim();drawCat();drawReal();drawLojas();drawOutras();update();}
+
+/* ---------- eventos ---------- */
+for(const b of document.querySelectorAll("#mit .tabs button"))b.addEventListener("click",()=>{st.aba=b.dataset.aba;drawAba();update();});
+$("mt-mes").addEventListener("input",e=>{st.mes=e.target.value;update();});
+const sb=$("mt-stab").tBodies[0];
+const onS=e=>{const el=e.target,k=el.dataset.s;if(!k)return;const x=st.sim.find(y=>y.id===el.closest("tr").dataset.id);if(!x)return;
+  x[k]=k==="q"?Math.max(0,Math.round(parse(el.value))):el.value;update();};
+sb.addEventListener("input",onS);sb.addEventListener("change",onS);
+sb.addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;const x=st.sim.find(y=>y.id===tr.dataset.id);if(!x)return;
+  const q=e.target.closest("[data-q]");if(q){x.q=Math.max(0,(x.q||0)+ +q.dataset.q);tr.querySelector('[data-s="q"]').value=x.q;update();}
+  if(e.target.closest("[data-del]")){st.sim=st.sim.filter(y=>y!==x);drawSim();update();}});
+$("mt-sadd").addEventListener("click",()=>{const u=st.sim[st.sim.length-1];st.sim.push({id:nid(),loja:u?.loja||st.lojas[0].id,mod:u?.mod||st.cat[0]?.id,q:1,tipo:"ti"});drawSim();update();sb.querySelector("tr:last-child [data-s=mod]")?.focus();});
+$("mt-slimpar").addEventListener("click",()=>{st.sim=[];drawSim();update();});
+const cb=$("mt-cat").tBodies[0];
+cb.addEventListener("input",e=>{const el=e.target,k=el.dataset.c;if(!k)return;const m=st.cat.find(y=>y.id===el.closest("tr").dataset.id);if(!m)return;m[k]=k==="nome"?el.value:parse(el.value);update();});
+cb.addEventListener("focusout",e=>{const el=e.target,k=el.dataset.c;if(!k)return;const m=st.cat.find(y=>y.id===el.closest("tr").dataset.id);if(!m)return;if(k!=="nome")el.value=fin(m[k]);else drawSim(),update();});
+cb.addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;const id=e.target.closest("tr").dataset.id;if(st.sim.some(x=>x.mod===id)){toast("Esse modelo está na simulação: tire-o da venda antes");return;}st.cat=st.cat.filter(m=>m.id!==id);drawCat();drawSim();update();});
+$("mt-cadd").addEventListener("click",()=>{st.cat.push({id:nid(),nome:"NOVO MODELO",ti:0,avs:0,nf:0,vd:5});drawCat();drawSim();cb.querySelector("tr:last-child [data-c=nome]")?.select();});
+const rb=$("mt-rtab").tBodies[0];
+const onR=e=>{const el=e.target,k=el.dataset.r;if(!k)return;const x=st.real.find(y=>y.id===el.closest("tr").dataset.id);if(!x)return;x[k]=["ti","perf"].includes(k)?parse(el.value):el.value;update();};
+rb.addEventListener("input",onR);rb.addEventListener("change",onR);
+rb.addEventListener("focusout",e=>{const el=e.target,k=el.dataset.r;if(["ti","perf"].includes(k)){const x=st.real.find(y=>y.id===el.closest("tr").dataset.id);if(x)el.value=fin(x[k]);}});
+rb.addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;st.real=st.real.filter(y=>y.id!==e.target.closest("tr").dataset.id);drawReal();update();});
+$("mt-radd").addEventListener("click",()=>{st.real.push({id:nid(),loja:st.lojas[0].id,modelo:"",chassi:"",nfv:"",data:"",ti:0,perf:PERF.reduce((a,[k])=>a+(st.perfV[k]||0),0)});drawReal();update();rb.querySelector("tr:last-child [data-r=modelo]")?.focus();});
+const onL=e=>{const el=e.target,c=el.closest("[data-l]");if(!c)return;const l=st.lojas[+c.dataset.l];
+  if(el.dataset.k){l.ok[el.dataset.k]=el.checked;update();}
+  if(el.dataset.v){st.perfV[el.dataset.v]=parse(el.value);for(const o of $("mt-lojas").querySelectorAll(`[data-v="${el.dataset.v}"]`))if(o!==el)o.value=el.value;update();}};
+$("mt-lojas").addEventListener("input",onL);$("mt-lojas").addEventListener("change",onL);
+$("mt-outras").addEventListener("input",e=>{const k=e.target.dataset.ou;if(k){st.outras[k]=parse(e.target.value);update();}});
+$("mt-reset").addEventListener("click",()=>{const b=$("mt-reset");if(b.dataset.ok){st=exemplo();draw();delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";toast("Exemplo inicial restaurado");}else{b.dataset.ok=1;b.textContent="Confirmar: apaga o que foi lançado";setTimeout(()=>{delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";},4000);}});
+
+function tsv(t){const rows=[[]];let c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'&&t[i+1]==='"'){c+='"';i++;}else if(ch==='"')q=false;else c+=ch;}
+  else if(ch==='"'&&c==="")q=true;else if(ch==="\t"){rows[rows.length-1].push(c);c="";}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;rows[rows.length-1].push(c);c="";rows.push([]);}else c+=ch;}
+  rows[rows.length-1].push(c);return rows.filter(r=>r.some(x=>x.trim()));}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+function importar(subst){
+  const rows=tsv($("mt-cola").value);if(rows.length<2){toast("Cole o cabeçalho e pelo menos uma linha");return;}
+  const h=rows[0].map(norm);const f=t=>h.findIndex(t);
+  const ix={modelo:f(x=>x==="modelo"),chassi:f(x=>x.includes("chassi")),nfv:f(x=>x.startsWith("nf venda")),data:f(x=>x.startsWith("data venda")),ti:f(x=>x.includes("trade")),perf:f(x=>x.includes("performa"))};
+  if(ix.chassi<0){toast("Não achei a coluna “Chassi” no cabeçalho");return;}
+  const g=(r,k)=>ix[k]<0?"":String(r[ix[k]]??"").trim();
+  const loja=$("mt-cola-loja").value;
+  const vs=rows.slice(1).filter(r=>g(r,"chassi")).map(r=>({id:nid(),loja,modelo:g(r,"modelo"),chassi:g(r,"chassi"),nfv:g(r,"nfv"),data:g(r,"data"),ti:parse(g(r,"ti")),perf:parse(g(r,"perf"))}));
+  st.real=subst?vs:st.real.concat(vs);$("mt-cola").value="";drawReal();update();toast(vs.length+" chassi(s) importado(s)");
+}
+$("mt-imp-subst").addEventListener("click",()=>importar(true));
+$("mt-imp-add").addEventListener("click",()=>importar(false));
+$("mt-copiar").addEventListener("click",async()=>{const r=last;
+  const lin=[`${st.aba==="sim"?"Simulação de bônus":"Bônus do faturamento"} Mitsubishi (HPE)${st.mes?" · "+st.mes:""}`,`${nf(r.qtd,0)} veículos`,
+    ...(st.aba==="sim"?r.linhas.map(l=>`• ${lojaNome(l.loja)}: ${l.q}× ${l.m.nome} (${(TIPOS.find(t=>t[0]===l.tipo)||[,""])[1].toLowerCase()}) → ${brl(l.un)} por veículo, ${brl(l.total)}`):[]),
+    ...[["Performance HPE",r.prog.perf],["Trade-In",r.prog.ti],["Venda à vista",r.prog.avs],["Comissão de venda direta",r.prog.vd],["Outras receitas (F&I e marketing)",r.outTot]].filter(x=>x[1]>0.005).map(([n,v])=>`- ${n}: ${brl(v)}`),
+    ...st.lojas.map(l=>`${l.nome}: Performance HPE ${brl0(perfLoja(l.id))} por chassi`),
+    `Total: ${brl(r.total)}`];
+  try{await navigator.clipboard.writeText(lin.join("\n"));toast("Resumo copiado");}catch(e){toast("Não foi possível copiar neste navegador");}});
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800);}
+
+window.MIT={draw,get state(){return st;}};
+if(!$("mit").hidden)draw();
 }
 </script>
 </body>

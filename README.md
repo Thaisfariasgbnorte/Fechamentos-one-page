@@ -72,7 +72,7 @@ que a montadora paga sobre a venda de veículos:
 - Mostra o bônus conquistado, o potencial, **onde ainda tem bônus na mesa** (quanto falta para a próxima faixa
   de cada critério e quanto isso vale) e **cenários salvos** para comparar; "Copiar resumo" gera o texto da simulação.
 
-**Tocauto Caminhões (Volkswagen Caminhões e Ônibus)**: escolhendo Tocauto Caminhões Balsas ou Imperatriz, a página
+**Tocauto Caminhões (Volkswagen Caminhões e Ônibus)**: escolhendo "Tocauto Caminhões (Balsas e Imperatriz)", a página
 troca para o módulo da VWCO (DN 4881 = Imperatriz, DN 4901 = Balsas), calculado chassi a chassi sobre o valor da NF de custo:
 - % da circular do mês (MP): Tailor Made, Performance, ação de faturamento via estoque, extrapesados, Plano de
   Capitalização, ações especiais e adicional de varejo; bônus de usados (10% caminhão, 20% cavalo mecânico) sobre o
@@ -86,6 +86,14 @@ troca para o módulo da VWCO (DN 4881 = Imperatriz, DN 4901 = Balsas), calculado
   **Projeção real por chassi** é a tabela chassi a chassi, com os % de cada um.
 - Outras receitas comerciais (venda direta, LM Truck Rental, Consórcio Maggi, seguro, licitação) e "onde tem bônus em
   risco". Os chassis podem ser colados da planilha "Projeção de receita bônus via estoque".
+
+**Mitsubishi (HPE)**: "Mitsubishi (Manaus e Boa Vista)" abre o módulo da Mitsubishi, com bônus em R$ por chassi:
+- Performance HPE até R$ 3.000 por chassi do varejo (atacado quinzenal 50% R$ 500, atacado R$ 900, atacado + varejo
+  R$ 1.100, NPS Vendas R$ 200, NPS Pós-Vendas R$ 200, Gestor Lead R$ 100), marcado por loja.
+- Catálogo com o Trade-In de cada modelo (R$ 20.000 Triton Katana, HPE e HPE-S; R$ 10.000 Eclipse Cross HPE em nov/2026),
+  venda à vista (ação HPE) e comissão de venda direta (4% a 7% da NF).
+- Simular por modelo (loja, modelo, quantidade e tipo de venda) e faturamento real por chassi, que pode ser colado da
+  planilha de controle de bônus (o rebate HPE não entra). Outras receitas: bancos, seguros HPE, Consórcio MIT e marketing cooperado.
 
 Os modelos de partida das outras lojas (volume e qualidade de vendas, bônus por veículo, meta trimestral) são exemplos: ajuste à política
 vigente de cada marca. A configuração de cada loja fica salva no navegador.
