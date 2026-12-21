@@ -92,7 +92,8 @@ troca para o módulo da VWCO (DN 4881 = Imperatriz, DN 4901 = Balsas), calculado
   R$ 1.100, NPS Vendas R$ 200, NPS Pós-Vendas R$ 200, Gestor Lead R$ 100), marcado por loja.
 - Catálogo com o Trade-In de cada modelo (R$ 20.000 Triton Katana, HPE e HPE-S; R$ 10.000 Eclipse Cross HPE em nov/2026),
   venda à vista (ação HPE) e comissão de venda direta (4% a 7% da NF).
-- Simular por modelo (loja, modelo, quantidade e tipo de venda) e faturamento real por chassi, que pode ser colado da
+- Simular por modelo (loja, modelo, quantidade e tipo de venda), que começa igual ao faturamento real agrupado por modelo
+  (botão "Voltar ao faturamento real"), e faturamento real por chassi, que pode ser colado da
   planilha de controle de bônus (o rebate HPE não entra). Outras receitas: bancos, seguros HPE, Consórcio MIT e marketing cooperado.
 
 Os modelos de partida das outras lojas (volume e qualidade de vendas, bônus por veículo, meta trimestral) são exemplos: ajuste à política

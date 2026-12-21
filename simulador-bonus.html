@@ -390,9 +390,9 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
 <section id="mt-sim">
   <div class="shead">
     <h2>Monte a venda</h2>
-    <div class="btns"><button class="pri" id="mt-sadd">+ Modelo</button><button class="ghost" id="mt-slimpar">Limpar</button></div>
+    <div class="btns"><button class="pri" id="mt-sadd">+ Modelo</button><button class="ghost" id="mt-sreal">Voltar ao faturamento real</button><button class="ghost" id="mt-slimpar">Limpar</button></div>
   </div>
-  <p class="small muted" style="margin:0">Escolha a loja, o modelo, a quantidade e como foi a venda. O Performance HPE vem das condições de cada loja (mais abaixo); o Trade-In e a venda à vista vêm do valor de cada modelo no catálogo.</p>
+  <p class="small muted" style="margin:0">A simulação começa com as vendas da aba “Faturamento real por chassi”, agrupadas por modelo: mude quantidades, modelos ou o tipo de venda para ver o efeito. Escolha a loja, o modelo, a quantidade e como foi a venda. O Performance HPE vem das condições de cada loja (mais abaixo); o Trade-In e a venda à vista vêm do valor de cada modelo no catálogo.</p>
   <div class="scroll">
     <table id="mt-stab">
       <thead><tr><th>Loja</th><th>Modelo</th><th class="n">Qtd.</th><th>Tipo de venda</th><th class="n">Bônus por veículo</th><th class="n">Bônus total</th><th></th></tr></thead>
@@ -462,7 +462,7 @@ tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
 
 <div class="btns"><button class="ghost" id="mt-copiar">Copiar resumo</button><button class="ghost" id="mt-reset">Voltar ao exemplo inicial</button></div>
 
-<p class="note">Regras do mapeamento de receitas Mitsubishi (Manaus e Boa Vista): Performance HPE até R$ 3.000 por chassi (atacado quinzenal 50% R$ 500, atacado R$ 900, atacado + varejo R$ 1.100, NPS Vendas R$ 200, NPS Pós-Vendas R$ 200, Gestor Lead homologado R$ 100), apurado no mês e pago em até 30 dias; Trade-In com o usado em nome do comprador, parente de 1º grau, cônjuge ou sócio, enviado até o 15º dia do mês seguinte; venda à vista só em ação da HPE e sem usado, sem taxa subsidiada e sem alienação; venda direta de 4% a 7% da NF. Na simulação, venda direta não recebe Performance nem Trade-In. O rebate HPE não entra. O faturamento real vem da planilha de novembro/2026 (Manaus).</p>
+<p class="note">Regras do mapeamento de receitas Mitsubishi (Manaus e Boa Vista): Performance HPE até R$ 3.000 por chassi (atacado quinzenal 50% R$ 500, atacado R$ 900, atacado + varejo R$ 1.100, NPS Vendas R$ 200, NPS Pós-Vendas R$ 200, Gestor Lead homologado R$ 100), apurado no mês e pago em até 30 dias; Trade-In com o usado em nome do comprador, parente de 1º grau, cônjuge ou sócio, enviado até o 15º dia do mês seguinte; venda à vista só em ação da HPE e sem usado, sem taxa subsidiada e sem alienação; venda direta de 4% a 7% da NF. Na simulação, venda direta não recebe Performance nem Trade-In. O rebate HPE não entra. O faturamento real vem da planilha de novembro/2026 (Manaus) e é o ponto de partida da simulação.</p>
 </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1083,14 +1083,28 @@ function exemplo(){
     perfV:Object.fromEntries(PERF.map(([k,,v])=>[k,v])),
     lojas:[{id:"MAO",nome:"Manaus",ok:ok()},{id:"BVB",nome:"Boa Vista",ok:ok()}],
     cat,
-    sim:[{id:nid(),loja:"MAO",mod:c("TRITON KATANA 2.4 D 4X4 AT"),q:3,tipo:"ti"},{id:nid(),loja:"MAO",mod:c("TRITON HPE 2.4 D 4X4 AT"),q:2,tipo:"fin"},
-      {id:nid(),loja:"MAO",mod:c("ECLIPSE CROSS HPE 1.5T CVT"),q:1,tipo:"ti"},{id:nid(),loja:"BVB",mod:c("TRITON GL 2.4 D 4X4 AT"),q:2,tipo:"fin"}],
+    sim:[],
     real:REAL.map(([modelo,chassi,nfv,data,ti,perf])=>({id:nid(),loja:"MAO",modelo,chassi,nfv:String(nfv),data,ti,perf})),
     outras:Object.fromEntries(OUTRAS.flatMap(([k,,p])=>[[k,0],[k+"Pct",p]]))
   };
 }
+/* simulação a partir do faturamento real: agrupa os chassis por loja, modelo e tipo (com Trade-In ou sem usado) */
+function simDoReal(d){
+  const g=new Map();
+  for(const x of d.real){
+    const nome=String(x.modelo||"").trim().toUpperCase();if(!nome)continue;
+    let m=d.cat.find(c=>c.nome.trim().toUpperCase()===nome);
+    if(!m){m={id:nid(),nome,ti:x.ti||0,avs:0,nf:0,vd:5};d.cat.push(m);}
+    else if(x.ti>0&&!m.ti)m.ti=x.ti;
+    const tipo=x.ti>0?"ti":"fin",k=x.loja+"|"+m.id+"|"+tipo;
+    if(!g.has(k))g.set(k,{id:nid(),loja:x.loja,mod:m.id,q:0,tipo});
+    g.get(k).q++;
+  }
+  return [...g.values()].sort((a,b)=>a.loja.localeCompare(b.loja)||b.q-a.q);
+}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cat)return d;}catch(e){}return exemplo();}
 let st=window.claude?.hot?.data?.mit||load();
+if(st.v!==2){st.sim=simDoReal(st);st.v=2;}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const lojaNome=id=>st.lojas.find(l=>l.id===id)?.nome||id;
 
@@ -1222,6 +1236,7 @@ sb.addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;co
   if(e.target.closest("[data-del]")){st.sim=st.sim.filter(y=>y!==x);drawSim();update();}});
 $("mt-sadd").addEventListener("click",()=>{const u=st.sim[st.sim.length-1];st.sim.push({id:nid(),loja:u?.loja||st.lojas[0].id,mod:u?.mod||st.cat[0]?.id,q:1,tipo:"ti"});drawSim();update();sb.querySelector("tr:last-child [data-s=mod]")?.focus();});
 $("mt-slimpar").addEventListener("click",()=>{st.sim=[];drawSim();update();});
+$("mt-sreal").addEventListener("click",()=>{st.sim=simDoReal(st);drawCat();drawSim();update();toast("Simulação igual ao faturamento real");});
 const cb=$("mt-cat").tBodies[0];
 cb.addEventListener("input",e=>{const el=e.target,k=el.dataset.c;if(!k)return;const m=st.cat.find(y=>y.id===el.closest("tr").dataset.id);if(!m)return;m[k]=k==="nome"?el.value:parse(el.value);update();});
 cb.addEventListener("focusout",e=>{const el=e.target,k=el.dataset.c;if(!k)return;const m=st.cat.find(y=>y.id===el.closest("tr").dataset.id);if(!m)return;if(k!=="nome")el.value=fin(m[k]);else drawSim(),update();});
@@ -1238,7 +1253,7 @@ const onL=e=>{const el=e.target,c=el.closest("[data-l]");if(!c)return;const l=st
   if(el.dataset.v){st.perfV[el.dataset.v]=parse(el.value);for(const o of $("mt-lojas").querySelectorAll(`[data-v="${el.dataset.v}"]`))if(o!==el)o.value=el.value;update();}};
 $("mt-lojas").addEventListener("input",onL);$("mt-lojas").addEventListener("change",onL);
 $("mt-outras").addEventListener("input",e=>{const k=e.target.dataset.ou;if(k){st.outras[k]=parse(e.target.value);update();}});
-$("mt-reset").addEventListener("click",()=>{const b=$("mt-reset");if(b.dataset.ok){st=exemplo();draw();delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";toast("Exemplo inicial restaurado");}else{b.dataset.ok=1;b.textContent="Confirmar: apaga o que foi lançado";setTimeout(()=>{delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";},4000);}});
+$("mt-reset").addEventListener("click",()=>{const b=$("mt-reset");if(b.dataset.ok){st=exemplo();st.sim=simDoReal(st);draw();delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";toast("Exemplo inicial restaurado");}else{b.dataset.ok=1;b.textContent="Confirmar: apaga o que foi lançado";setTimeout(()=>{delete b.dataset.ok;b.textContent="Voltar ao exemplo inicial";},4000);}});
 
 function tsv(t){const rows=[[]];let c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
   if(q){if(ch==='"'&&t[i+1]==='"'){c+='"';i++;}else if(ch==='"')q=false;else c+=ch;}
@@ -1254,7 +1269,7 @@ function importar(subst){
   const g=(r,k)=>ix[k]<0?"":String(r[ix[k]]??"").trim();
   const loja=$("mt-cola-loja").value;
   const vs=rows.slice(1).filter(r=>g(r,"chassi")).map(r=>({id:nid(),loja,modelo:g(r,"modelo"),chassi:g(r,"chassi"),nfv:g(r,"nfv"),data:g(r,"data"),ti:parse(g(r,"ti")),perf:parse(g(r,"perf"))}));
-  st.real=subst?vs:st.real.concat(vs);$("mt-cola").value="";drawReal();update();toast(vs.length+" chassi(s) importado(s)");
+  st.real=subst?vs:st.real.concat(vs);st.sim=simDoReal(st);$("mt-cola").value="";drawReal();drawCat();drawSim();update();toast(vs.length+" chassi(s) importado(s)");
 }
 $("mt-imp-subst").addEventListener("click",()=>importar(true));
 $("mt-imp-add").addEventListener("click",()=>importar(false));
