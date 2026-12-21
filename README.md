@@ -59,6 +59,19 @@ mesma pessoa se juntam pelo quadro CONSULTORES da aba DE-PARA (colunas I:J: nome
 passa para a loja nova só do mês informado em diante (os meses anteriores continuam na loja antiga). Vale para
 a One Page (oficina e ranking); as fórmulas da planilha continuam usando o DE-PARA sem mês.
 
+## Simulador de bônus de montadora
+
+`simulador-bonus.html` é uma calculadora à parte (abre direto no navegador) para simular o bônus da montadora por loja:
+
+- **Base do bônus**: % sobre uma base (ex.: compras de peças) ou valor fixo por período, com teto de atingimento.
+- **Critérios**: peso, meta, realizado e sentido (↑ maior melhor; ↓ menor melhor, como retorno ou prazo).
+  Critério marcado como **gatilho** zera o bônus todo se ficar abaixo da primeira faixa.
+- **Régua de pagamento**: a partir de X% de atingimento paga Y% do peso (degraus, ou proporcional entre faixas).
+- Mostra o bônus conquistado, o potencial, **onde ainda tem bônus na mesa** (quanto falta para a próxima faixa
+  de cada critério e quanto isso vale) e **cenários salvos** para comparar; "Copiar resumo" gera o texto da simulação.
+
+Os modelos de partida são exemplos: ajuste à política vigente de cada marca. A configuração de cada loja fica salva no navegador.
+
 ## Memória dos fechamentos
 
 Cada mês fechado fica guardado em `fechamentos/AAAA-MM/`: a One Page daquele fechamento (`index.html`,
