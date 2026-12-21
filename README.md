@@ -72,7 +72,18 @@ que a montadora paga sobre a venda de veículos:
 - Mostra o bônus conquistado, o potencial, **onde ainda tem bônus na mesa** (quanto falta para a próxima faixa
   de cada critério e quanto isso vale) e **cenários salvos** para comparar; "Copiar resumo" gera o texto da simulação.
 
-Os modelos de partida (volume e qualidade de vendas, bônus por veículo, meta trimestral) são exemplos: ajuste à política
+**Tocauto Caminhões (Volkswagen Caminhões e Ônibus)**: escolhendo Tocauto Caminhões Balsas ou Imperatriz, a página
+troca para o módulo da VWCO, calculado chassi a chassi sobre o valor da NF de custo:
+- % da circular do mês (MP): Tailor Made, Performance, ação de faturamento via estoque, extrapesados, Plano de
+  Capitalização, ações especiais e adicional de varejo; bônus de usados (10% caminhão, 20% cavalo mecânico) sobre o
+  valor do usado; equalização em R$.
+- Condições por DN: TM e Performance exigem baixa do TSA-1 em até 48h; Performance só com o objetivo de retirada do
+  mês anterior; Plano de Capitalização com 1.200 de 2.000 pontos (Performance 800, Estrutura 600, Atendimento 600);
+  Campanha Gigantes por % dos 300 pontos (diamante, ouro, prata), eliminada com capacitação abaixo de 80%.
+- Outras receitas comerciais (venda direta, LM Truck Rental, Consórcio Maggi, seguro, licitação) e "onde tem bônus em
+  risco". Os chassis podem ser colados da planilha "Projeção de receita bônus via estoque".
+
+Os modelos de partida das outras lojas (volume e qualidade de vendas, bônus por veículo, meta trimestral) são exemplos: ajuste à política
 vigente de cada marca. A configuração de cada loja fica salva no navegador.
 
 ## Memória dos fechamentos
